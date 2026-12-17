@@ -5,6 +5,7 @@ namespace MuscuTrack.Models
         Done,
         Today,
         Planned,
-        Rest
+        Rest,
+        Missed // planned in the past but not done: shown like Rest (no trigger)
     }
 }
