@@ -82,9 +82,11 @@ Fait (leçons 1 à 6) :
 
 - Leçon 31 terminée : configuration Release Android dans le `.csproj` : `AndroidPackageFormat` `apk` (l'`.aab` par défaut est pour le Play Store) ; signature par ta propre clé seulement si `-p:MuscuKeystore=<chemin>` est passé (`AndroidKeyStore`, alias `muscutrack`, mots de passe `env:MUSCUTRACK_KEYSTORE_PASS`, jamais dans le dépôt) ; sans ce paramètre, Release est signé avec la clé de debug. `.gitignore` : `*.keystore`, `*.jks`. Build Release vérifié sur le téléphone (installé par-dessus l'app de debug, même clé : données conservées ; accueil, historique, détail d'exercice, programme OK). Non vérifié en Release : premier lancement (import JSON, générateur de source donc compatible trimming). Le keystore n'a **pas** été créé (identifiants de Mathieu).
 
+- Après le parcours : date de naissance au lieu de l'âge. `Services/AgeCalculator.YearsOld` (fonction pure, un an de moins tant que l'anniversaire n'est pas passé, né un 29 février = un an de plus le 1ᵉʳ mars ; 8 tests, 28 au total). `ProfileSettings.BirthDate` (`DateTime` dans `Preferences`, clé `profile_birth_date`) ; `Age` devient calculé (lu par `WorkoutSession` pour Keytel), avec en secours l'ancien âge saisi (`LegacyAge`, clé `profile_age` supprimée dès qu'une date est enregistrée). Tuile « Âge » : un `DatePicker` à `Opacity="0"` posé par-dessus (le toucher ouvre le calendrier Android) ; lié à `PickerDate` non nulle (sans date, le calendrier s'ouvre à l'année déduite de l'ancien âge, sinon il y a 30 ans), `MinimumDate`/`MaximumDate`. Vérifié sur le téléphone. Dans le profil du téléphone : date de test 18 décembre 1988 (37 ans).
+
 Parcours des 31 leçons terminé.
 
-À faire plus tard : boîtes de dialogue Android (`DisplayAlertAsync`, `DisplayPromptAsync`, `Picker`, écran Health Connect) blanches, à passer en thème sombre ; la ligne du jour dans l'onglet Programme ne montre pas la coche quand la séance du jour est faite ; enregistrer les séances dans Health Connect.
+À faire plus tard : boîtes de dialogue Android (`DisplayAlertAsync`, `DisplayPromptAsync`, `Picker`, calendrier du `DatePicker` (en anglais : langue du téléphone), écran Health Connect) blanches, à passer en thème sombre ; la ligne du jour dans l'onglet Programme ne montre pas la coche quand la séance du jour est faite ; enregistrer les séances dans Health Connect.
 
 ## Design
 

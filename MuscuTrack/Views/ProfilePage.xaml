@@ -38,14 +38,17 @@
                             <Label Text="{Binding WeightText}" FontFamily="SpaceGroteskBold" FontSize="22" />
                         </VerticalStackLayout>
                     </Border>
+                    <!-- Age, computed from the birth date. An invisible DatePicker covers the tile:
+                         touching the tile touches it, and Android opens its calendar. -->
                     <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12" StrokeShape="RoundRectangle 14">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding EditAgeCommand}" />
-                        </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="Âge" Style="{StaticResource SecondaryText}" FontSize="12" />
-                            <Label Text="{Binding AgeText}" FontFamily="SpaceGroteskBold" FontSize="22" />
-                        </VerticalStackLayout>
+                        <Grid>
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="Âge" Style="{StaticResource SecondaryText}" FontSize="12" />
+                                <Label Text="{Binding AgeText}" FontFamily="SpaceGroteskBold" FontSize="22" />
+                            </VerticalStackLayout>
+                            <DatePicker Date="{Binding PickerDate}" Opacity="0"
+                                        MinimumDate="{Binding MinimumBirthDate}" MaximumDate="{Binding MaximumBirthDate}" />
+                        </Grid>
                     </Border>
                     <Border Grid.Column="2" Style="{StaticResource Card}" Padding="12" StrokeShape="RoundRectangle 14">
                         <Border.GestureRecognizers>

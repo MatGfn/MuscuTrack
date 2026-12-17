@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -22,6 +22,7 @@
        the pure C# files under test are linked (compiled here a second time). -->
   <ItemGroup>
     <Compile Include="..\MuscuTrack\Services\CalorieCalculator.cs" Link="Linked\CalorieCalculator.cs" />
+    <Compile Include="..\MuscuTrack\Services\AgeCalculator.cs" Link="Linked\AgeCalculator.cs" />
   </ItemGroup>
 
 </Project>

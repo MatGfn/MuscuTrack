@@ -74,7 +74,24 @@ namespace MuscuTrack.ViewModels
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(AgeText))]
-        public partial int? Age { get; set; }
+        public partial DateTime? BirthDate { get; set; }
+
+        private int? _legacyAge;
+        private bool _loading;
+
+        // Date shown by the hidden DatePicker. Never null: with no birth date yet,
+        // the calendar opens about at the right year instead of today.
+        [ObservableProperty]
+        public partial DateTime PickerDate { get; set; }
+
+        partial void OnPickerDateChanged(DateTime value)
+        {
+            if (!_loading)
+                BirthDate = value.Date;
+        }
+
+        public DateTime MaximumBirthDate => DateTime.Today;
+        public DateTime MinimumBirthDate => DateTime.Today.AddYears(-110);
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(SexText))]
@@ -85,7 +102,10 @@ namespace MuscuTrack.ViewModels
         public partial CalorieMode CalorieMode { get; set; }
 
         public string WeightText => Weight is null ? "—" : $"{Weight.Value.ToString("0.#", French)} kg";
-        public string AgeText => Age is null ? "—" : $"{Age} ans";
+        public string AgeText =>
+            (BirthDate is DateTime birth ? AgeCalculator.YearsOld(birth, DateTime.Today) : _legacyAge) is int age
+                ? $"{age} ans"
+                : "—";
         public string SexText => IsMale switch { true => "Homme", false => "Femme", null => "—" };
         public bool IsAutomatic => CalorieMode == CalorieMode.Automatic;
         public bool IsHeartRate => CalorieMode == CalorieMode.HeartRate;
@@ -115,7 +135,11 @@ namespace MuscuTrack.ViewModels
                 WeightRangeText = $"{first.ToString("d MMM", French)} → {last.Date.ToString("d MMM", French)}";
             }
 
-            Age = _settings.Age;
+            _loading = true;
+            _legacyAge = _settings.LegacyAge;
+            BirthDate = _settings.BirthDate;
+            PickerDate = BirthDate ?? DateTime.Today.AddYears(-(_legacyAge ?? 30));
+            _loading = false;
             IsMale = _settings.IsMale;
             CalorieMode = _settings.CalorieMode;
             await LoadWatchAsync();
@@ -134,15 +158,6 @@ namespace MuscuTrack.ViewModels
             // Accept "78,5" and "78.5"
             if (text is not null && double.TryParse(text.Replace('.', ','), NumberStyles.Number, French, out double kg) && kg is > 20 and < 400)
                 Weight = Math.Round(kg, 1);
-        }
-
-        [RelayCommand]
-        private async Task EditAgeAsync()
-        {
-            string? text = await Shell.Current.CurrentPage.DisplayPromptAsync("Âge", "Ton âge en années",
-                "OK", "Annuler", "38", maxLength: 3, keyboard: Keyboard.Numeric, initialValue: Age?.ToString() ?? "");
-            if (int.TryParse(text, out int years) && years is > 10 and < 110)
-                Age = years;
         }
 
         [RelayCommand]
@@ -204,7 +219,8 @@ namespace MuscuTrack.ViewModels
         {
             if (Weight is double kg && kg != _savedWeight)
                 await _dataService.SaveWeightAsync(kg);
-            _settings.Age = Age;
+            if (BirthDate is not null)
+                _settings.BirthDate = BirthDate;
             _settings.IsMale = IsMale;
             _settings.CalorieMode = CalorieMode;
             await Shell.Current.GoToAsync("..");
