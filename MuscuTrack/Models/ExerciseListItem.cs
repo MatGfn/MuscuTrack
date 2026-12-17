@@ -1,4 +1,4 @@
-namespace MuscuTrack.Models
+﻿namespace MuscuTrack.Models
 {
     // One row of the exercise library: display data only, built from an Exercise.
     public class ExerciseListItem
@@ -10,5 +10,6 @@ namespace MuscuTrack.Models
         public bool IsCustom { get; init; }
         public bool IsTranslated { get; init; }
         public string[] MuscleKeys { get; init; } = [];
+        public ImageSource? Thumbnail { get; init; }
     }
 }

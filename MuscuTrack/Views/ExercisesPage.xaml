@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:MuscuTrack.Models"
@@ -58,7 +58,8 @@
         </CollectionView>
 
         <!-- The list: CollectionView only creates the rows visible on screen (virtualization) -->
-        <CollectionView Grid.Row="3" ItemsSource="{Binding Exercises}">
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Exercises}"
+                        SelectionMode="Single" SelectedItem="{Binding SelectedExercise}">
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
             </CollectionView.ItemsLayout>
@@ -70,13 +71,16 @@
                 <DataTemplate x:DataType="models:ExerciseListItem">
                     <Border Style="{StaticResource ListRow}" Padding="10">
                         <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
-                            <!-- Thumbnail: placeholder until lesson 14 (images) -->
+                            <!-- Thumbnail: the icon stays visible until the photo is downloaded -->
                             <Border BackgroundColor="{StaticResource ButtonSecondary}" StrokeThickness="0"
                                     StrokeShape="RoundRectangle 10" WidthRequest="56" HeightRequest="56">
-                                <Path Data="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"
-                                      Stroke="{StaticResource TextSecondary}" StrokeThickness="2" StrokeLineCap="Round"
-                                      Aspect="Uniform" WidthRequest="24" HeightRequest="24"
-                                      HorizontalOptions="Center" VerticalOptions="Center" />
+                                <Grid>
+                                    <Path Data="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"
+                                          Stroke="{StaticResource TextSecondary}" StrokeThickness="2" StrokeLineCap="Round"
+                                          Aspect="Uniform" WidthRequest="24" HeightRequest="24"
+                                          HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Image Source="{Binding Thumbnail}" Aspect="AspectFill" />
+                                </Grid>
                             </Border>
                             <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                                 <Label Text="{Binding Name}" FontFamily="InterSemiBold" FontSize="16" LineBreakMode="TailTruncation" />

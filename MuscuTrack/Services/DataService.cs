@@ -65,6 +65,27 @@ namespace MuscuTrack.Services
             return await db.Table<Exercise>().ToListAsync();
         }
 
+        public async Task<Exercise?> GetExerciseAsync(int id)
+        {
+            var db = await GetDatabaseAsync();
+            return await db.Table<Exercise>().Where(e => e.Id == id).FirstOrDefaultAsync();
+        }
+
+        // Every workout where this exercise was done, newest first, with its sets.
+        public async Task<List<ExerciseSession>> GetExerciseHistoryAsync(int exerciseId)
+        {
+            var db = await GetDatabaseAsync();
+            var sets = await db.Table<ExerciseSet>().Where(s => s.ExerciseId == exerciseId).ToListAsync();
+            var workoutIds = sets.Select(s => s.WorkoutId).Distinct().ToList();
+            var workouts = await db.Table<Workout>().Where(w => workoutIds.Contains(w.Id)).ToListAsync();
+
+            return workouts
+                .OrderByDescending(w => w.Date)
+                .Select(w => new ExerciseSession(w.Date,
+                    sets.Where(s => s.WorkoutId == w.Id).OrderBy(s => s.Round).ThenBy(s => s.SetNumber).ToList()))
+                .ToList();
+        }
+
         public async Task<List<Workout>> GetAllWorkoutsAsync()
         {
             var db = await GetDatabaseAsync();

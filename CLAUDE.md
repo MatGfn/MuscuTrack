@@ -46,7 +46,9 @@ Fait (leçons 1 à 6) :
 
 - Leçon 13 terminée : `Views/ExercisesPage` + `ViewModels/ExercisesViewModel` (DI). Liste = `CollectionView` (virtualisée, `EmptyView`) liée à `IReadOnlyList<ExerciseListItem> Exercises` remplacée à chaque filtrage. Recherche : `Entry` + `partial void OnSearchTextChanged`, insensible à la casse et aux accents (`CompareOptions.IgnoreNonSpace`), sur `Name` et `NameEn`. Filtres (`Models/MuscleFilter`) : `CollectionView` horizontale `SelectionMode="Single"` + `SelectedItem`, apparence par l'état visuel `Selected` (styles `Chip`, `Badge`). Tri : perso, puis traduits, puis alphabétique. Soulignement Android des `Entry` supprimé par `EntryHandler.Mapper.AppendToMapping` dans `MauiProgram`. Style `Entry` du template corrigé (Inter, couleurs du thème). `colors.xml` natif : `colorAccent` = `#C6F432` (curseur), `colorPrimary` = `#1A1919`.
 
-Prochaine étape, leçon 14 : page détail, navigation avec paramètre, images en cache.
+- Leçon 14 terminée : `Views/ExerciseDetailPage` (`Shell.TabBarIsVisible="False"`, bouton retour `GoToAsync("..")`) + `ViewModels/ExerciseDetailViewModel` (`IQueryAttributable`, reçoit `id`). Route `exercise` enregistrée dans `AppShell.xaml.cs` (`Routing.RegisterRoute`), ouverte depuis la liste par `SelectedItem` → `OnSelectedExerciseChanged` → `GoToAsync($"exercise?id={id}")`. Photos : `Services/ExerciseImages.cs` (`UriImageSource` vers raw.githubusercontent.com, `CacheValidity` 30 jours ; `FromFile` pour un exercice perso), vignettes dans la liste. Détail : puces de muscles (`MuscleChip`, principal en `Accent`), équipement, mesure, record, 3 dernières séances (`DataService.GetExerciseHistoryAsync`, `HistoryLine`), consignes en anglais.
+
+Prochaine étape, leçon 15 : exercice perso avec photo (`MediaPicker`).
 
 À faire plus tard : trait de séparation au-dessus de la barre d'onglets (`#26292E` dans le mockup), bouton profil dans l'en-tête de l'accueil (leçon 26), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 
@@ -136,6 +138,7 @@ Le parcours complet (31 leçons, chacune liée à un écran du mockup) est dans 
 - `StringFormat` : un espace **final** dans la chaîne est supprimé (`'{0} kg × '` → « kg ×5 »), un espace initial est conservé. Mettre l'espace au début du `Span` suivant.
 - Téléphone : « Rester activé » (`stay_on_while_plugged_in` = 3) est activé pour que l'écran ne se verrouille pas pendant le développement. Captures possibles par `adb exec-out screencap -p` (adb : `C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe`).
 - Inspecter la base du téléphone : `adb exec-out run-as com.companyname.muscutrack cat files/muscutrack.db3 > copie.db3`, puis l'ouvrir avec Python `sqlite3` ou DB Browser for SQLite.
+- Plantage au démarrage « This component requires that you specify a valid TextAppearance attribute… Theme.MaterialComponents » (dans `ShellItemRenderer`/`BottomNavigationView`) après une modification de `Platforms/Android/Resources` : déploiement incrémental incohérent, pas un bug de code. **Nettoyer + Régénérer** (`dotnet clean` puis build).
 - Plantage Android `JavaProxyThrowable` : la vraie erreur est dans l'**InnerException** (ou la fenêtre Sortie).
 
 ## Build
