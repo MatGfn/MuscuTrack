@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MuscuTrack.Models;
@@ -28,11 +28,19 @@ namespace MuscuTrack.ViewModels
         [ObservableProperty] public partial string RecordValue { get; set; } = "";
         [ObservableProperty] public partial IReadOnlyList<SummaryLine> Lines { get; set; } = [];
 
+        // Opened from the history: plain title and "Retour" instead of "Retour à l'accueil"
+        [ObservableProperty] public partial bool FromHistory { get; set; }
+        public string TitleText => FromHistory ? "Séance" : "Séance terminée !";
+        public string ButtonText => FromHistory ? "Retour" : "Retour à l'accueil";
+
         public async void ApplyQueryAttributes(IDictionary<string, object> query)
         {
             if (_loaded || !query.TryGetValue("id", out var value) || !int.TryParse(value?.ToString(), out int id))
                 return;
             _loaded = true;
+            FromHistory = query.TryGetValue("from", out var from) && from?.ToString() == "history";
+            OnPropertyChanged(nameof(TitleText));
+            OnPropertyChanged(nameof(ButtonText));
             await LoadAsync(id);
         }
 
@@ -47,7 +55,8 @@ namespace MuscuTrack.ViewModels
             DurationText = $"{Math.Max(1, (int)Math.Round(workout.DurationSeconds / 60.0))} min";
             CaloriesText = workout.Calories is null ? "—" : $"≈ {workout.Calories}";
             double? bodyWeight = await _dataService.GetLatestWeightAsync();
-            MethodText = bodyWeight is null
+            MethodText = workout.Calories is null ? "Pas d'estimation des calories pour cette séance"
+                : bodyWeight is null
                 ? "Estimation MET · poids par défaut 75 kg (à saisir dans le profil)"
                 : $"Estimation MET · poids {bodyWeight:0.#} kg";
 
@@ -132,6 +141,6 @@ namespace MuscuTrack.ViewModels
 
         // Back to the home tab: "//" = absolute route, the navigation stack is reset
         [RelayCommand]
-        private Task GoHomeAsync() => Shell.Current.GoToAsync("//home");
+        private Task GoHomeAsync() => Shell.Current.GoToAsync(FromHistory ? ".." : "//home");
     }
 }

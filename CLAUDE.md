@@ -68,7 +68,9 @@ Fait (leçons 1 à 6) :
 
 - Leçon 24 terminée : `WorkoutSession.FinishAsync` renvoie l'id de la séance enregistrée (ou null) et enregistre durée et calories (estimation provisoire : MET 3,5, ou 5 s'il y a un circuit, × dernier poids de `WeightEntry` (75 kg par défaut) × heures, `CalorieMethod.Met` ; calcul bloc par bloc à la leçon 27). `WorkoutViewModel` : « Terminer la séance » ouvre `../summary?id=N` (la page de résumé **remplace** la page séance dans la pile) ; quand tout est fait, le bouton « Continuer » devient « Terminer la séance » (non testé sur le téléphone). `Views/SummaryPage` + `ViewModels/SummaryViewModel` (`IQueryAttributable`, tout relu en base) : durée, volume (reps × poids), calories et méthode, records battus (meilleure charge du jour > toutes les séances précédentes), carte « NOUVEAU RECORD », résumé par exercice (`Models/SummaryLine` : « 4 séries · 5 à 6 reps · 105 kg », « 3 séries · max 13 s », une ligne par circuit), « Retour à l'accueil » = `GoToAsync("//home")` (route absolue, la pile est vidée). `DataService` : `GetWorkoutAsync`, `GetLatestWeightAsync`. Dans la base du téléphone : la séance « Jambes » du 17 décembre a été terminée (20 min, 132 kcal).
 
-Prochaine étape, leçon 25 : historique et courbe.
+- Leçon 25 terminée : onglet `Views/HistoryPage` + `ViewModels/HistoryViewModel` (DI, rechargé dans `OnAppearing`). Une seule `CollectionView` (séances récentes, `Models/WorkoutHistoryItem` : « JEU 17 », « 20 min · 3 645 kg · ≈ 132 kcal », trophée si un record a été battu) dont le `Header` contient le titre, le choix de l'exercice (`Picker` lié par `SelectedIndex`, `ItemDisplayBinding`, `Models/ExerciseOption`, exercices avec charge triés par nombre de séances), la période 1M / 3M / 1A (style `SegmentOption` + `DataTrigger`, `SetPeriodCommand` avec `CommandParameter`) et la carte de courbe : « Charge max », badge « +15 kg en 3 mois », `Controls/LineChart` (`GraphicsView` : grille en pointillés `StrokeDashPattern`, `PathF`, points, dernier point évidé ; `Models` `ChartPoint` X entre 0 et 1 = position dans la période), 4 dates sous l'axe. Toucher une séance ouvre le résumé de la leçon 24 (`summary?id=N&from=history` : titre « Séance », bouton « Retour » = `..`). Style `Picker` du template réécrit (Inter, couleurs du thème) et soulignement Android retiré (`PickerHandler.Mapper`). `DataService.GetAllSetsAsync`.
+
+Prochaine étape, leçon 26 : profil (`Preferences`, `WeightEntry`).
 
 À faire plus tard : accueil après une séance terminée (le bouton propose encore « Reprendre la séance ») ; boîtes de dialogue Android (`DisplayAlertAsync`) blanches, à passer en thème sombre ; trait de séparation au-dessus de la barre d'onglets (`#26292E` dans le mockup), bouton profil dans l'en-tête de l'accueil (leçon 26), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 
@@ -163,6 +165,7 @@ Le parcours complet (31 leçons, chacune liée à un écran du mockup) est dans 
 - `ProgressBar` : ne pas lui donner de `BackgroundColor` (il peint tout le contrôle, pas la piste).
 - Une commande `async` (`[RelayCommand]` sur une `Task`) désactive son `Button` pendant son exécution : le bouton passe dans l'état `Disabled` du style (fond gris). Pour un lien texte, utiliser un `Label` + `TapGestureRecognizer`.
 - `GraphicsView` ne se redessine pas tout seul : appeler `Invalidate()` quand une propriété change. Angles de `DrawArc` en degrés, 0 = 3 heures, sens antihoraire.
+- `Picker` : remplacer `ItemsSource` remet la sélection à -1 **après** notre code. Affecter `SelectedIndex` au tour suivant (`Dispatcher.Dispatch`).
 - Plantage Android `JavaProxyThrowable` : la vraie erreur est dans l'**InnerException** (ou la fenêtre Sortie).
 
 ## Build

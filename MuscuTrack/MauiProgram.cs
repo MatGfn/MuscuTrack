@@ -51,6 +51,8 @@ namespace MuscuTrack
             builder.Services.AddTransient<CircuitPage>();
             builder.Services.AddTransient<SummaryViewModel>();
             builder.Services.AddTransient<SummaryPage>();
+            builder.Services.AddTransient<HistoryViewModel>();
+            builder.Services.AddTransient<HistoryPage>();
             builder.Services.AddTransient<ExercisesViewModel>();
             builder.Services.AddTransient<ExercisesPage>();
             builder.Services.AddTransient<ExerciseDetailViewModel>();
@@ -61,6 +63,14 @@ namespace MuscuTrack
             // Handler customization: removes the Android underline of every Entry
             // (the native EditText draws it; MAUI has no property for it).
             Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+            {
+#if ANDROID
+                handler.PlatformView.BackgroundTintList =
+                    Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+#endif
+            });
+            // Same for the Picker (also an EditText on Android)
+            Microsoft.Maui.Handlers.PickerHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
             {
 #if ANDROID
                 handler.PlatformView.BackgroundTintList =

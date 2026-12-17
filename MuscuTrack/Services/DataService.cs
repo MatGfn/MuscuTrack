@@ -151,6 +151,12 @@ namespace MuscuTrack.Services
             return entry?.WeightKg;
         }
 
+        public async Task<List<ExerciseSet>> GetAllSetsAsync()
+        {
+            var db = await GetDatabaseAsync();
+            return await db.Table<ExerciseSet>().ToListAsync();
+        }
+
         public async Task<List<ExerciseSet>> GetSetsAsync(int workoutId)
         {
             var db = await GetDatabaseAsync();
