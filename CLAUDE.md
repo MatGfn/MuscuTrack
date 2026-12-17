@@ -38,7 +38,9 @@ Fait (leçons 1 à 6) :
 
 - Leçon 9 terminée : tables dans `Models/` (attributs sqlite-net) : `Exercise` (+ enum `MeasureType`), `ProgramDay` (`DayOfWeek` unique, `Name` null = repos, `IsRest` en `[Ignore]`), `Block` (+ enum `BlockType`, `Position`, tours et repos en secondes), `BlockExercise` (objectif séries/reps/charge/durée, repos entre séries), `Workout` (+ enum `CalorieMethod`, copie du nom de séance), `ExerciseSet` (`Round` pour les circuits), `WeightEntry`. Relations = simples `int ...Id` indexés (pas de navigation). Durées en secondes (`int`), jamais en `TimeSpan`.
 
-Prochaine étape, leçon 10 : `DataService` et injection de dépendances.
+- Leçon 10 terminée : `Services/DataService.cs` (singleton) : base `FileSystem.AppDataDirectory/muscutrack.db3`, initialisation paresseuse (`_initTask ??= InitAsync()`) qui fait `CreateTablesAsync` des 7 tables, `GetProgramDaysAsync()`. Injection dans `MauiProgram` : `AddSingleton<DataService>`, `AddTransient<HomeViewModel>`, `AddTransient<HomePage>` ; le Shell résout `HomePage(HomeViewModel)` par le conteneur. `HomePage.OnAppearing` appelle `HomeViewModel.LoadAsync()`.
+
+Prochaine étape, leçon 11 : accueil branché sur la base (données de démo au premier lancement).
 
 À faire plus tard : trait de séparation au-dessus de la barre d'onglets (`#26292E` dans le mockup), bouton profil dans l'en-tête de l'accueil (leçon 26), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 
@@ -127,6 +129,7 @@ Le parcours complet (31 leçons, chacune liée à un écran du mockup) est dans 
 - Le téléphone est réglé en **anglais** (`en-US`) : sans culture imposée, `StringFormat` affiche « THURSDAY 17 DECEMBER ». D'où `CultureInfo("fr-FR")` dans `MauiProgram.cs` (attention aux virgules décimales à la saisie).
 - `StringFormat` : un espace **final** dans la chaîne est supprimé (`'{0} kg × '` → « kg ×5 »), un espace initial est conservé. Mettre l'espace au début du `Span` suivant.
 - Téléphone : « Rester activé » (`stay_on_while_plugged_in` = 3) est activé pour que l'écran ne se verrouille pas pendant le développement. Captures possibles par `adb exec-out screencap -p` (adb : `C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe`).
+- Inspecter la base du téléphone : `adb exec-out run-as com.companyname.muscutrack cat files/muscutrack.db3 > copie.db3`, puis l'ouvrir avec Python `sqlite3` ou DB Browser for SQLite.
 - Plantage Android `JavaProxyThrowable` : la vraie erreur est dans l'**InnerException** (ou la fenêtre Sortie).
 
 ## Build

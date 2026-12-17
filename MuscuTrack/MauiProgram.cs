@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using Microsoft.Extensions.Logging;
+using MuscuTrack.Services;
 using MuscuTrack.ViewModels;
 using MuscuTrack.Views;
 
@@ -28,6 +29,9 @@ namespace MuscuTrack
 
             // Dependency injection: the Shell asks the container for HomePage,
             // which receives its HomeViewModel in its constructor.
+            // Singleton: one DataService (and one database connection) for the whole app.
+            builder.Services.AddSingleton<DataService>();
+            // Transient: a new instance each time one is requested.
             builder.Services.AddTransient<HomeViewModel>();
             builder.Services.AddTransient<HomePage>();
 

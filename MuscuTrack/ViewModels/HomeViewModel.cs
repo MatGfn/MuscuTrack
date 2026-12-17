@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Text;
 using MuscuTrack.Models;
+using MuscuTrack.Services;
 
 namespace MuscuTrack.ViewModels
 {
@@ -34,8 +35,12 @@ namespace MuscuTrack.ViewModels
             new PersonalRecord { ExerciseName = "Squat", Weight = 110, Reps = 5 }
         };
 
-        public HomeViewModel()
+        private readonly DataService _dataService;
+
+        public HomeViewModel(DataService dataService)
         {
+            _dataService = dataService;
+
             var today = Today;
             int offset = ((int)today.DayOfWeek + 6 ) % 7 ;
             var monday = today.AddDays(-offset);
@@ -58,6 +63,13 @@ namespace MuscuTrack.ViewModels
 
             SessionsDone = Days.Count(d => d.Status == DayStatus.Done);
             SessionsPlanned = Days.Count(d => d.Status != DayStatus.Rest);
+        }
+
+        // Called by HomePage.OnAppearing. Lesson 11 will build the screen from the database.
+        public async Task LoadAsync()
+        {
+            var programDays = await _dataService.GetProgramDaysAsync();
+            System.Diagnostics.Debug.WriteLine($"ProgramDay rows: {programDays.Count}");
         }
 
         // Fake weekly program until the SQLite database exists (lesson 9).
