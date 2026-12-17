@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="MuscuTrack/MuscuTrack.csproj" />
+  <Project Path="MuscuTrack.Tests/MuscuTrack.Tests.csproj" />
 </Solution>

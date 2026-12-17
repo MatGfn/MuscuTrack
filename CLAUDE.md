@@ -72,7 +72,9 @@ Fait (leçons 1 à 6) :
 
 - Leçon 26 terminée : bouton profil (rond, icône personne) dans l'en-tête de l'accueil → route `profile` → `Views/ProfilePage` + `ViewModels/ProfileViewModel`. `Services/ProfileSettings` (singleton) enveloppe `Preferences` (âge, sexe, `CalorieMode` `Automatic`/`HeartRate`/`Met` stocké en texte) ; le poids va dans `WeightEntry` (`DataService.GetWeightEntriesAsync`, `SaveWeightAsync` : une entrée par jour). Tuiles Poids / Âge / Sexe modifiées par `DisplayPromptAsync` (virgule ou point acceptés) et `DisplayActionSheetAsync`, modifications gardées en mémoire jusqu'à « Enregistrer » (chargement une seule fois : `OnAppearing` est rappelé après chaque boîte de dialogue). « Voir l'évolution » (`Span` avec `TapGestureRecognizer`) affiche la courbe du poids (même `LineChart`). Méthode de calcul : trois cartes façon bouton radio (`Ellipse` + `DataTrigger`). Section montre / Health Connect à la leçon 28. Dans le profil du téléphone : 38 ans, homme, MET, 78,5 kg le 17 décembre (valeurs de test, à corriger).
 
-Prochaine étape, leçon 27 : calories MET bloc par bloc + tests xUnit.
+- Leçon 27 terminée : `Services/CalorieCalculator.cs`, classe statique **pure** (aucune dépendance MAUI) : `Kcal` (MET × kg × h), `StandardMet` (3,5, ou 6,0 si moyenne ≤ 6 répétitions), `CircuitMet` (7,5 si repos entre exercices ≤ 15 s, 6,0 si ≤ 30 s, sinon 5,0), `StandardSeconds` / `CircuitSeconds` (durée estimée d'un bloc d'après les séries faites : 40 s par série de répétitions ou durée tenue, plus les repos), `Total` (durées estimées mises à l'échelle de la durée réelle de la séance, puis somme bloc par bloc). `WorkoutSession.FinishAsync` construit un `BlockEffort` par bloc. Projet **`MuscuTrack.Tests`** (xUnit, `net10.0`, ajouté à `MuscuTrack.slnx`) : il ne référence pas l'app MAUI mais **lie** le fichier (`<Compile Include="..\MuscuTrack\Services\CalorieCalculator.cs" Link=...>`) ; 16 tests (`[Fact]`, `[Theory]` + `[InlineData]`), lancés par `dotnet test` dans `MuscuTrack.Tests` ou l'Explorateur de tests de Visual Studio. Dans la base du téléphone : la séance « Jambes » du 17 décembre a été terminée une seconde fois (33 min, 228 kcal).
+
+Prochaine étape, leçon 28 : calories par fréquence cardiaque (Health Connect).
 
 À faire plus tard : accueil après une séance terminée (le bouton propose encore « Reprendre la séance ») ; boîtes de dialogue Android (`DisplayAlertAsync`) blanches, à passer en thème sombre ; trait de séparation au-dessus de la barre d'onglets (`#26292E` dans le mockup), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 
@@ -168,9 +170,11 @@ Le parcours complet (31 leçons, chacune liée à un écran du mockup) est dans 
 - Une commande `async` (`[RelayCommand]` sur une `Task`) désactive son `Button` pendant son exécution : le bouton passe dans l'état `Disabled` du style (fond gris). Pour un lien texte, utiliser un `Label` + `TapGestureRecognizer`.
 - `GraphicsView` ne se redessine pas tout seul : appeler `Invalidate()` quand une propriété change. Angles de `DrawArc` en degrés, 0 = 3 heures, sens antihoraire.
 - `Picker` : remplacer `ItemsSource` remet la sélection à -1 **après** notre code. Affecter `SelectedIndex` au tour suivant (`Dispatcher.Dispatch`).
+- `dotnet new xunit` choisit le SDK le plus récent installé (`net11.0`) : remettre `net10.0` dans le `.csproj` des tests.
 - Plantage Android `JavaProxyThrowable` : la vraie erreur est dans l'**InnerException** (ou la fenêtre Sortie).
 
 ## Build
 
 - Visual Studio (Windows) : F5 sur le téléphone en USB ou sur « Windows Machine ».
 - En ligne de commande : `dotnet build -f net10.0-android`.
+- Tests : `dotnet test` dans `MuscuTrack.Tests`.

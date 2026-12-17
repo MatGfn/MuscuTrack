@@ -206,6 +206,26 @@ namespace MuscuTrack.Services
             RestOver = false;
         }
 
+        // MET and estimated time of a block, from the sets really done
+        private BlockEffort Effort(SessionBlock block)
+        {
+            var sets = SetsOf(block);
+            int held = sets.Sum(s => s.DurationSeconds ?? 0);
+            if (block.IsCircuit)
+            {
+                int rounds = sets.Count == 0 ? 0 : sets.Max(s => s.Round ?? 1);
+                return new BlockEffort(
+                    CalorieCalculator.CircuitMet(block.Block.RestBetweenExercisesSeconds),
+                    CalorieCalculator.CircuitSeconds(sets.Count, rounds, held, sets.Count(s => s.DurationSeconds is null),
+                        block.Block.RestBetweenExercisesSeconds, block.Block.RestBetweenRoundsSeconds));
+            }
+
+            var reps = sets.Where(s => s.Reps is > 0).Select(s => (double)s.Reps!.Value).ToList();
+            return new BlockEffort(
+                CalorieCalculator.StandardMet(reps.Count > 0 ? reps.Average() : null),
+                CalorieCalculator.StandardSeconds(sets.Count, held, block.Exercises[0].Target.RestBetweenSetsSeconds));
+        }
+
         // Saves the duration and calories (if at least one set was done) and closes the session.
         // Returns the id of the saved workout, or null when nothing was done.
         public async Task<int?> FinishAsync()
@@ -215,11 +235,9 @@ namespace MuscuTrack.Services
             {
                 Workout.DurationSeconds = (int)(DateTime.Now - StartedAt).TotalSeconds;
 
-                // First estimate (refined block by block in lesson 27):
-                // kcal = MET x weight (kg) x duration (h); 3.5 = classic strength training, 5 with a circuit.
+                // MET, block by block (CalorieCalculator)
                 double weight = await _dataService.GetLatestWeightAsync() ?? 75;
-                double met = Sets.Any(s => s.Round is not null) ? 5.0 : 3.5;
-                Workout.Calories = (int)Math.Round(met * weight * Workout.DurationSeconds / 3600.0);
+                Workout.Calories = CalorieCalculator.Total(Blocks.Select(Effort).ToList(), weight, Workout.DurationSeconds);
                 Workout.CalorieMethod = CalorieMethod.Met;
 
                 await _dataService.UpdateWorkoutAsync(Workout);
