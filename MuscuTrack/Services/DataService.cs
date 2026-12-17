@@ -33,6 +33,10 @@ namespace MuscuTrack.Services
                 typeof(ExerciseSet),
                 typeof(WeightEntry));
 
+            // First launch: empty program, fill the database with demo content.
+            if (await db.Table<ProgramDay>().CountAsync() == 0)
+                await DemoData.SeedAsync(db);
+
             return db;
         }
 
