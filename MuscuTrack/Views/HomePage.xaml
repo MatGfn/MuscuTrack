@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:MuscuTrack.Models"
              xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
-             x:Class="MuscuTrack.MainPage"
+             x:Class="MuscuTrack.Views.HomePage"
              x:DataType="vm:HomeViewModel">
 
     <ScrollView>
