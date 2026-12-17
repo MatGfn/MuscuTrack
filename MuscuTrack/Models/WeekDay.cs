@@ -9,5 +9,6 @@ namespace MuscuTrack.Models
         public string Letter { get; set; } = "";
         public DateTime Date { get; set; }
         public bool IsToday { get; set; }
+        public DayStatus Status { get; set; }
     }
 }

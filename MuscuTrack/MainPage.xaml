@@ -29,7 +29,36 @@
                     <DataTemplate x:DataType="models:WeekDay">
                         <VerticalStackLayout Spacing="8">
                             <Label Text="{Binding Letter}" Style="{StaticResource DayLetter}" />
-                            <Border Style="{StaticResource DayCircle}"/>
+                            <Border Style="{StaticResource DayCircle}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:DayStatus.Done}">
+                                        <Setter Property="Background" Value="{StaticResource Accent}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:DayStatus.Today}">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                        <Setter Property="StrokeThickness" Value="2" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:DayStatus.Planned}">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Stroke" Value="{StaticResource TextSecondary}" />
+                                        <Setter Property="StrokeThickness" Value="2" />
+                                        <Setter Property="StrokeDashArray" Value="2,2" />
+                                    </DataTrigger>
+                                    <!-- Rest: nothing to change, the DayCircle style is already the grey circle -->
+                                </Border.Triggers>
+
+                                <Label Text="✓" IsVisible="False"
+                                       FontFamily="InterSemiBold" FontSize="18"
+                                       TextColor="{StaticResource Background}"
+                                       HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static models:DayStatus.Done}">
+                                            <Setter Property="IsVisible" Value="True" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Border>
                         </VerticalStackLayout>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>

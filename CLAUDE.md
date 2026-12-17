@@ -21,14 +21,16 @@ Mathieu **apprend** MAUI avec ce projet. Il est développeur C# (environ 3 ans, 
 
 ## État actuel (décembre 2026)
 
-Fait (leçons 1 à 5) :
+Fait (leçons 1 à 6) :
 - Thème sombre : couleurs dans `Resources/Styles/Colors.xaml`, styles dans `Resources/Styles/Styles.xaml`.
 - Polices Inter et Space Grotesk enregistrées dans `MauiProgram.cs`.
 - Splash screen et icône (logo sans texte, fond transparent, couleur `#101010` dans le `.csproj`).
 - `MainPage.xaml` : début de l'écran d'accueil (en-tête, carte « Aujourd'hui », rangée des 7 jours).
 - Leçon 5 terminée : `Models/WeekDay.cs` (`Letter`, `Date`, `IsToday`) et `ViewModels/HomeViewModel.cs` (`ObservableCollection<WeekDay> Days`, semaine qui commence le lundi). `BindingContext = new HomeViewModel();` dans `MainPage.xaml.cs`. La rangée des jours est un `FlexLayout JustifyContent="SpaceBetween"` + `BindableLayout` + `DataTemplate x:DataType="models:WeekDay"`.
 
-Prochaine étape, leçon 6 : l'état de chaque jour. Une énumération `DayStatus` (`Done`, `Today`, `Planned`, `Rest`) affichée avec des `DataTrigger` ou un convertisseur : rond vert avec coche (`Done`), cercle vert (`Today`), pointillés (`Planned`), gris (`Rest`).
+- Leçon 6 terminée : `Models/DayStatus.cs` (`Done`, `Today`, `Planned`, `Rest`), propriété `WeekDay.Status` calculée par `HomeViewModel.GetStatus` (programme simulé : repos mercredi et dimanche, en attendant SQLite). Affichage par des `DataTrigger` (`Value="{x:Static models:DayStatus.X}"`) placés dans le `DataTemplate` (bindings compilés) : rond `Accent` avec coche « ✓ » (`Done`), contour `Accent` (`Today`), pointillés `TextSecondary` `StrokeDashArray="2,2"` (`Planned`), style `DayCircle` gris par défaut (`Rest`). Valeurs par défaut dans le style, jamais en dur sur le `Border` (une valeur locale bat un trigger).
+
+Prochaine étape, leçon 7 : date, stats et records en binding (l'en-tête « MERCREDI 18 NOVEMBRE » est encore en dur).
 
 À faire plus tard : `x:DataType="vm:HomeViewModel"` sur la `ContentPage` (bindings de la page compilés), renommer `MainPage` en `HomePage` (leçon 8), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 

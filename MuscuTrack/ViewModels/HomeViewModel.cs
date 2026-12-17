@@ -26,11 +26,26 @@ namespace MuscuTrack.ViewModels
                 {
                     Date = date,
                     Letter = letters[i].ToString(),
-                    IsToday = date == today
+                    IsToday = date == today,
+                    Status = GetStatus(date, today)
                 };
 
                 Days.Add(day);
             }
+        }
+
+        // Fake weekly program until the SQLite database exists (lesson 9).
+        private static DayStatus GetStatus(DateTime date, DateTime today)
+        {
+            bool isRestDay = date.DayOfWeek is DayOfWeek.Wednesday or DayOfWeek.Sunday;
+
+            return date switch
+            {
+                _ when date == today => DayStatus.Today,
+                _ when isRestDay => DayStatus.Rest,
+                _ when date < today => DayStatus.Done,
+                _ => DayStatus.Planned
+            };
         }
     }
 }
