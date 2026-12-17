@@ -6,9 +6,17 @@
     xmlns:views="clr-namespace:MuscuTrack.Views"
     Title="MuscuTrack">
 
-    <ShellContent
-        Title=""
-        ContentTemplate="{DataTemplate views:HomePage}"
-        Route="HomePage" />
+    <!-- Bottom tab bar: one ShellContent per tab.
+         The .svg icons are converted to .png at build time, hence the .png extension. -->
+    <TabBar>
+        <ShellContent Title="Accueil" Icon="tab_home.png"
+                      ContentTemplate="{DataTemplate views:HomePage}" Route="home" />
+        <ShellContent Title="Programme" Icon="tab_program.png"
+                      ContentTemplate="{DataTemplate views:ProgramPage}" Route="program" />
+        <ShellContent Title="Historique" Icon="tab_history.png"
+                      ContentTemplate="{DataTemplate views:HistoryPage}" Route="history" />
+        <ShellContent Title="Exercices" Icon="tab_exercises.png"
+                      ContentTemplate="{DataTemplate views:ExercisesPage}" Route="exercises" />
+    </TabBar>
 
 </Shell>
