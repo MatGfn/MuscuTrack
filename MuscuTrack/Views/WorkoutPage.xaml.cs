@@ -1,4 +1,4 @@
-using MuscuTrack.ViewModels;
+﻿using MuscuTrack.ViewModels;
 
 namespace MuscuTrack.Views
 {
@@ -16,7 +16,14 @@ namespace MuscuTrack.Views
         protected override async void OnAppearing()
         {
             base.OnAppearing();
+            _viewModel.Attach();
             await _viewModel.LoadAsync();
+        }
+
+        protected override void OnDisappearing()
+        {
+            base.OnDisappearing();
+            _viewModel.Detach();
         }
     }
 }

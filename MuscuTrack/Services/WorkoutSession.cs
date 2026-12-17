@@ -23,13 +23,96 @@ namespace MuscuTrack.Services
 
         public bool IsActive => Day is not null;
 
+        // ---------- Timer: elapsed time and rest countdown ----------
+
+        // One tick per second while a session is active. The pages subscribe
+        // in OnAppearing and unsubscribe in OnDisappearing.
+        public event EventHandler? Tick;
+
+        private IDispatcherTimer? _timer;
+
+        // End of the rest as a time, not a counter: stays right even if a tick is missed.
+        public DateTime? RestEndsAt { get; private set; }
+        public bool IsResting => RestEndsAt is not null;
+        public bool RestOver { get; private set; } // rest finished, next set not done yet
+
+        public int RestRemainingSeconds => RestEndsAt is null
+            ? 0
+            : Math.Max(0, (int)Math.Ceiling((RestEndsAt.Value - DateTime.Now).TotalSeconds));
+
+        public TimeSpan Elapsed => DateTime.Now - StartedAt;
+
+        public void StartRest(int seconds)
+        {
+            RestOver = false;
+            RestEndsAt = seconds > 0 ? DateTime.Now.AddSeconds(seconds) : null;
+            Tick?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void SkipRest()
+        {
+            RestEndsAt = null;
+            RestOver = false;
+            Tick?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void StartTimer()
+        {
+            if (_timer is null)
+            {
+                // Dispatcher timer: Tick runs on the UI thread (like WPF's DispatcherTimer)
+                _timer = Application.Current!.Dispatcher.CreateTimer();
+                _timer.Interval = TimeSpan.FromSeconds(1);
+                _timer.Tick += OnTimerTick;
+            }
+            if (!_timer.IsRunning)
+                _timer.Start();
+
+            // The screen stays on during the workout
+            DeviceDisplay.Current.KeepScreenOn = true;
+        }
+
+        private void StopTimer()
+        {
+            _timer?.Stop();
+            RestEndsAt = null;
+            RestOver = false;
+            DeviceDisplay.Current.KeepScreenOn = false;
+        }
+
+        private void OnTimerTick(object? sender, EventArgs e)
+        {
+            if (RestEndsAt is not null && DateTime.Now >= RestEndsAt)
+            {
+                RestEndsAt = null;
+                RestOver = true;
+                Vibrate();
+            }
+            Tick?.Invoke(this, EventArgs.Empty);
+        }
+
+        public static void Vibrate(int milliseconds = 600)
+        {
+            try
+            {
+                Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(milliseconds));
+            }
+            catch (FeatureNotSupportedException)
+            {
+                // no vibrator (Windows, emulator)
+            }
+        }
+
         // Starts today's session, or resumes it (in memory, or from a workout already saved today).
         public async Task StartAsync()
         {
             var today = DateTime.Today;
             var day = await _dataService.GetProgramDayAsync(today.DayOfWeek);
             if (IsActive && Day!.Id == day.Id && StartedAt.Date == today)
+            {
+                StartTimer();
                 return; // already running
+            }
 
             Day = day;
             Blocks.Clear();
@@ -58,6 +141,8 @@ namespace MuscuTrack.Services
                 StartedAt = existing.Date;
                 Sets.AddRange(await _dataService.GetSetsAsync(existing.Id));
             }
+
+            StartTimer();
         }
 
         // Sets of this block already done. A set has no BlockId: it is matched
@@ -101,6 +186,7 @@ namespace MuscuTrack.Services
             set.WorkoutId = Workout.Id;
             await _dataService.AddSetAsync(set);
             Sets.Add(set);
+            RestOver = false;
         }
 
         // Saves the duration (if at least one set was done) and closes the session.
@@ -111,6 +197,7 @@ namespace MuscuTrack.Services
                 Workout.DurationSeconds = (int)(DateTime.Now - StartedAt).TotalSeconds;
                 await _dataService.UpdateWorkoutAsync(Workout);
             }
+            StopTimer();
             Day = null;
             Blocks.Clear();
             Sets.Clear();

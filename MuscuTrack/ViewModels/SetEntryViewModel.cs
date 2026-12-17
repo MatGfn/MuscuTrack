@@ -68,6 +68,35 @@ namespace MuscuTrack.ViewModels
 
         public string ValidateText => $"Valider la série {SetNumber}";
 
+        // ---------- Rest timer (owned by the session, displayed here) ----------
+
+        [ObservableProperty] public partial string RestText { get; set; } = "";
+        [ObservableProperty] public partial bool IsRestVisible { get; set; }
+        [ObservableProperty] public partial bool IsRestOver { get; set; }
+
+        public void Attach()
+        {
+            _session.Tick += OnSessionTick;
+            UpdateRest();
+        }
+
+        // Unsubscribe: otherwise the singleton keeps this ViewModel (and its page) alive
+        public void Detach() => _session.Tick -= OnSessionTick;
+
+        private void OnSessionTick(object? sender, EventArgs e) => UpdateRest();
+
+        private void UpdateRest()
+        {
+            IsRestOver = _session.RestOver;
+            IsRestVisible = _session.IsResting || _session.RestOver;
+            int s = _session.RestRemainingSeconds;
+            RestText = _session.IsResting ? $"Repos {s / 60}:{s % 60:00}" : "Repos terminé";
+        }
+
+        // Tap on the rest pill: skip the rest
+        [RelayCommand]
+        private void SkipRest() => _session.SkipRest();
+
         private static string Describe(int reps, double? weight) =>
             weight is > 0 ? $"{reps} × {TargetFormatter.Weight(weight.Value)}" : $"{reps} reps";
 
@@ -89,6 +118,9 @@ namespace MuscuTrack.ViewModels
                 Reps = (int)Reps,
                 Weight = HasWeight && Weight > 0 ? Weight : null
             });
+
+            // Rest between sets (also before the next exercise when the block is finished)
+            _session.StartRest(_block.Exercises[0].Target.RestBetweenSetsSeconds);
 
             if (_session.IsDone(_block))
                 await Shell.Current.GoToAsync(".."); // block finished: back to the session

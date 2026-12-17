@@ -20,7 +20,24 @@ namespace MuscuTrack.ViewModels
         public DateTime Today => DateTime.Today;
 
         [ObservableProperty] public partial string SessionName { get; set; } = "";
-        [ObservableProperty] public partial string StartTime { get; set; } = "";
+        // "12:34" elapsed, or "Repos 0:45" while resting
+        [ObservableProperty] public partial string TimerText { get; set; } = "";
+
+        public void Attach() => _session.Tick += OnSessionTick;
+        public void Detach() => _session.Tick -= OnSessionTick;
+        private void OnSessionTick(object? sender, EventArgs e) => UpdateTimer();
+
+        private void UpdateTimer()
+        {
+            if (_session.IsResting)
+            {
+                int s = _session.RestRemainingSeconds;
+                TimerText = $"Repos {s / 60}:{s % 60:00}";
+                return;
+            }
+            var elapsed = _session.Elapsed;
+            TimerText = elapsed.TotalHours >= 1 ? elapsed.ToString(@"h\:mm\:ss") : elapsed.ToString(@"mm\:ss");
+        }
         [ObservableProperty] public partial string ProgressText { get; set; } = "";
         [ObservableProperty] public partial string RemainingText { get; set; } = "";
         [ObservableProperty] public partial double Progress { get; set; } // 0..1, ProgressBar
@@ -35,7 +52,7 @@ namespace MuscuTrack.ViewModels
             await _session.StartAsync();
 
             SessionName = _session.Day?.Name ?? "Séance";
-            StartTime = _session.StartedAt.ToString("HH:mm");
+            UpdateTimer();
 
             var current = _session.CurrentBlock;
             Blocks = _session.Blocks.Select((block, index) => BuildItem(block, index + 1, block == current)).ToList();

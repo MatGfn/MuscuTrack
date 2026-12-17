@@ -9,8 +9,8 @@
 
     <Grid RowDefinitions="Auto, *, Auto" RowSpacing="16" Padding="20,20,20,20">
 
-        <!-- Header: back, (rest timer in lesson 21), exercise sheet -->
-        <Grid x:Name="Header" ColumnDefinitions="Auto, *, Auto">
+        <!-- Header: back, rest timer (tap = skip), exercise sheet -->
+        <Grid ColumnDefinitions="Auto, *, Auto">
             <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
                     BackgroundColor="{StaticResource CardBackground}" SemanticProperties.Description="Retour à la séance">
                 <Border.GestureRecognizers>
@@ -19,6 +19,40 @@
                 <Path Data="M15 18l-6-6 6-6" Stroke="{StaticResource Text}" StrokeThickness="2"
                       StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
                       WidthRequest="10" HeightRequest="16" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource Pill}" HorizontalOptions="Center" VerticalOptions="Center"
+                    IsVisible="{Binding IsRestVisible}" SemanticProperties.Description="Passer le repos">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SkipRestCommand}" />
+                </Border.GestureRecognizers>
+                <!-- Rest over: green pill -->
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsRestOver}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <HorizontalStackLayout Spacing="8">
+                    <!-- No local Stroke (a local value beats a trigger): both colors come from triggers -->
+                    <Path Data="M12 5a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 9v4l2 2M10 2h4"
+                          StrokeThickness="2.4" StrokeLineCap="Round" Aspect="Uniform"
+                          WidthRequest="16" HeightRequest="16" VerticalOptions="Center">
+                        <Path.Triggers>
+                            <DataTrigger TargetType="Path" Binding="{Binding IsRestOver}" Value="False">
+                                <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Path" Binding="{Binding IsRestOver}" Value="True">
+                                <Setter Property="Stroke" Value="{StaticResource Background}" />
+                            </DataTrigger>
+                        </Path.Triggers>
+                    </Path>
+                    <Label Text="{Binding RestText}" FontFamily="InterSemiBold" FontSize="14" VerticalOptions="Center">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsRestOver}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource Background}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </HorizontalStackLayout>
             </Border>
             <Border Grid.Column="2" WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
                     BackgroundColor="{StaticResource CardBackground}" SemanticProperties.Description="Fiche de l'exercice">
