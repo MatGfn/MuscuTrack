@@ -1,5 +1,7 @@
 ﻿using System.Globalization;
 using Microsoft.Extensions.Logging;
+using MuscuTrack.ViewModels;
+using MuscuTrack.Views;
 
 namespace MuscuTrack
 {
@@ -23,6 +25,11 @@ namespace MuscuTrack
                     fonts.AddFont("Inter_18pt-SemiBold.ttf", "InterSemiBold");
                     fonts.AddFont("SpaceGrotesk-Bold.ttf", "SpaceGroteskBold");
                 });
+
+            // Dependency injection: the Shell asks the container for HomePage,
+            // which receives its HomeViewModel in its constructor.
+            builder.Services.AddTransient<HomeViewModel>();
+            builder.Services.AddTransient<HomePage>();
 
 #if DEBUG
     		builder.Logging.AddDebug();
