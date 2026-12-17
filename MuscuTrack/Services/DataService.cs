@@ -1,4 +1,4 @@
-using MuscuTrack.Models;
+﻿using MuscuTrack.Models;
 using SQLite;
 
 namespace MuscuTrack.Services
@@ -57,6 +57,12 @@ namespace MuscuTrack.Services
             return await db.Table<Workout>()
                 .Where(w => w.Date >= from && w.Date < to)
                 .ToListAsync();
+        }
+
+        public async Task<List<Exercise>> GetExercisesAsync()
+        {
+            var db = await GetDatabaseAsync();
+            return await db.Table<Exercise>().ToListAsync();
         }
 
         public async Task<List<Workout>> GetAllWorkoutsAsync()

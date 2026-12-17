@@ -1,12 +1,97 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MuscuTrack.Views.ExercisesPage">
+             xmlns:models="clr-namespace:MuscuTrack.Models"
+             xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
+             x:Class="MuscuTrack.Views.ExercisesPage"
+             x:DataType="vm:ExercisesViewModel">
 
-    <!-- Placeholder: the real screen comes in a later lesson -->
-    <VerticalStackLayout Padding="20,28" Spacing="8">
-        <Label Text="Exercices" Style="{StaticResource Title}" />
-        <Label Text="Bientôt disponible" Style="{StaticResource SecondaryText}" />
-    </VerticalStackLayout>
+    <!-- Header, search and filters stay on top; only the list scrolls (row 3 = *) -->
+    <Grid RowDefinitions="Auto, Auto, Auto, *" RowSpacing="16" Padding="20,28,20,0">
+
+        <!-- Header -->
+        <VerticalStackLayout Spacing="4">
+            <Label Text="{Binding Exercises.Count, StringFormat='{0} EXERCICES'}" Style="{StaticResource Overline}" />
+            <Label Text="Exercices" Style="{StaticResource Title}" />
+        </VerticalStackLayout>
+
+        <!-- Search -->
+        <Border Grid.Row="1" Style="{StaticResource ListRow}" Padding="14,0" HeightRequest="48">
+            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                <Path Data="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4"
+                      Stroke="{StaticResource TextSecondary}" StrokeThickness="2" StrokeLineCap="Round"
+                      Aspect="Uniform" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                <Entry Grid.Column="1" Text="{Binding SearchText}" Placeholder="Rechercher un exercice"
+                       ClearButtonVisibility="WhileEditing" ReturnType="Search" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Filter chips: a horizontal CollectionView with single selection.
+             The chip look comes from the "Selected" visual state, no command needed. -->
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Filters}"
+                        SelectionMode="Single" SelectedItem="{Binding SelectedFilter}"
+                        HeightRequest="36" Margin="0,0,-20,0">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:MuscleFilter">
+                    <Border Style="{StaticResource Chip}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroupList>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="Selected">
+                                        <VisualState.Setters>
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                                            <Setter TargetName="ChipLabel" Property="Label.TextColor" Value="{StaticResource Background}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateGroupList>
+                        </VisualStateManager.VisualStateGroups>
+                        <Label x:Name="ChipLabel" Text="{Binding Label}" FontFamily="InterSemiBold" FontSize="13"
+                               VerticalOptions="Center" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- The list: CollectionView only creates the rows visible on screen (virtualization) -->
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Exercises}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <Label Text="Aucun exercice ne correspond" Style="{StaticResource SecondaryText}"
+                       HorizontalOptions="Center" Margin="0,40" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ExerciseListItem">
+                    <Border Style="{StaticResource ListRow}" Padding="10">
+                        <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
+                            <!-- Thumbnail: placeholder until lesson 14 (images) -->
+                            <Border BackgroundColor="{StaticResource ButtonSecondary}" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 10" WidthRequest="56" HeightRequest="56">
+                                <Path Data="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"
+                                      Stroke="{StaticResource TextSecondary}" StrokeThickness="2" StrokeLineCap="Round"
+                                      Aspect="Uniform" WidthRequest="24" HeightRequest="24"
+                                      HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label Text="{Binding Name}" FontFamily="InterSemiBold" FontSize="16" LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding Subtitle}" Style="{StaticResource SecondaryText}" FontSize="13" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="2" IsVisible="{Binding IsCustom}" VerticalOptions="Center"
+                                    BackgroundColor="{StaticResource ButtonSecondary}" StrokeThickness="0" StrokeShape="RoundRectangle 8">
+                                <Label Text="PERSO" Style="{StaticResource Badge}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
 
 </ContentPage>

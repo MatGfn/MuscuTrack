@@ -44,7 +44,9 @@ Fait (leçons 1 à 6) :
 
 - Leçon 12 terminée : `Resources/Raw/exercises.json` (free-exercise-db, 887 exercices) importé au premier lancement par `Services/ExerciseImporter.cs` (`FileSystem.OpenAppPackageFileAsync`, `System.Text.Json` avec générateur de source `ExerciseJsonContext`). `Exercise` gagne `NameEn`, `SecondaryMuscles`, `Instructions`, `SecondImagePath`. `force == "static"` → `MeasureType.Duration`. `Services/ExerciseTranslations.cs` : muscles et équipements en français (clés anglaises en base), 86 noms traduits (les autres restent en anglais). `DemoData` référence les exercices importés par `SourceId`.
 
-Prochaine étape, leçon 13 : `CollectionView`, recherche, filtres.
+- Leçon 13 terminée : `Views/ExercisesPage` + `ViewModels/ExercisesViewModel` (DI). Liste = `CollectionView` (virtualisée, `EmptyView`) liée à `IReadOnlyList<ExerciseListItem> Exercises` remplacée à chaque filtrage. Recherche : `Entry` + `partial void OnSearchTextChanged`, insensible à la casse et aux accents (`CompareOptions.IgnoreNonSpace`), sur `Name` et `NameEn`. Filtres (`Models/MuscleFilter`) : `CollectionView` horizontale `SelectionMode="Single"` + `SelectedItem`, apparence par l'état visuel `Selected` (styles `Chip`, `Badge`). Tri : perso, puis traduits, puis alphabétique. Soulignement Android des `Entry` supprimé par `EntryHandler.Mapper.AppendToMapping` dans `MauiProgram`. Style `Entry` du template corrigé (Inter, couleurs du thème). `colors.xml` natif : `colorAccent` = `#C6F432` (curseur), `colorPrimary` = `#1A1919`.
+
+Prochaine étape, leçon 14 : page détail, navigation avec paramètre, images en cache.
 
 À faire plus tard : trait de séparation au-dessus de la barre d'onglets (`#26292E` dans le mockup), bouton profil dans l'en-tête de l'accueil (leçon 26), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 

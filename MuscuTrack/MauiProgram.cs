@@ -34,6 +34,18 @@ namespace MuscuTrack
             // Transient: a new instance each time one is requested.
             builder.Services.AddTransient<HomeViewModel>();
             builder.Services.AddTransient<HomePage>();
+            builder.Services.AddTransient<ExercisesViewModel>();
+            builder.Services.AddTransient<ExercisesPage>();
+
+            // Handler customization: removes the Android underline of every Entry
+            // (the native EditText draws it; MAUI has no property for it).
+            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+            {
+#if ANDROID
+                handler.PlatformView.BackgroundTintList =
+                    Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+#endif
+            });
 
 #if DEBUG
     		builder.Logging.AddDebug();
