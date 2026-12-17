@@ -197,6 +197,17 @@
                         </VerticalStackLayout>
                     </Border>
                 </VerticalStackLayout>
+
+                <!-- Backup of the database -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="SAUVEGARDE" Style="{StaticResource Overline}" Margin="0,0,0,2" />
+                    <Label Text="Copie de toutes tes séances, ton programme et tes exercices perso, à garder sur Drive ou ailleurs."
+                           Style="{StaticResource SecondaryText}" FontSize="13" />
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="8" Margin="0,4,0,0">
+                        <Button Text="Exporter" Command="{Binding ExportCommand}" Style="{StaticResource SecondaryButton}" />
+                        <Button Grid.Column="1" Text="Restaurer" Command="{Binding RestoreCommand}" Style="{StaticResource SecondaryButton}" />
+                    </Grid>
+                </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
 

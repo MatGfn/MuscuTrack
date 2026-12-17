@@ -159,6 +159,46 @@ namespace MuscuTrack.ViewModels
         [RelayCommand]
         private void ToggleChart() => IsChartVisible = !IsChartVisible;
 
+        // ---------- Backup ----------
+
+        // Share sheet: Drive, e-mail, Files... the user chooses where the copy goes
+        [RelayCommand]
+        private async Task ExportAsync()
+        {
+            var path = await _dataService.ExportAsync();
+            await Share.Default.RequestAsync(new ShareFileRequest
+            {
+                Title = "Sauvegarde MuscuTrack",
+                File = new ShareFile(path, "application/octet-stream")
+            });
+        }
+
+        [RelayCommand]
+        private async Task RestoreAsync()
+        {
+            var page = Shell.Current.CurrentPage;
+            var file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "Choisir une sauvegarde MuscuTrack" });
+            if (file is null)
+                return;
+            if (!await page.DisplayAlertAsync("Restaurer cette sauvegarde ?",
+                    $"Toutes les données actuelles (séances, programme, exercices perso) seront remplacées par « {file.FileName} ».",
+                    "Restaurer", "Annuler"))
+                return;
+
+            try
+            {
+                await using var stream = await file.OpenReadAsync();
+                await _dataService.RestoreAsync(stream);
+            }
+            catch (InvalidDataException ex)
+            {
+                await page.DisplayAlertAsync("Restauration impossible", ex.Message, "OK");
+                return;
+            }
+            await page.DisplayAlertAsync("Sauvegarde restaurée", "Tes données ont été remplacées.", "OK");
+            await Shell.Current.GoToAsync("//home"); // every page reloads from the restored database
+        }
+
         [RelayCommand]
         private async Task SaveAsync()
         {

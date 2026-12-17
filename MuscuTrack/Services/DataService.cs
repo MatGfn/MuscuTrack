@@ -18,6 +18,65 @@ namespace MuscuTrack.Services
         private Task<SQLiteAsyncConnection> GetDatabaseAsync() =>
             _initTask ??= InitAsync();
 
+        // ---------- Backup ----------
+
+        // Consistent copy of the whole database, even while it is in use (SQLite's VACUUM INTO).
+        // Written in the cache folder, which the share sheet can read.
+        public async Task<string> ExportAsync()
+        {
+            var db = await GetDatabaseAsync();
+            var path = Path.Combine(FileSystem.CacheDirectory, $"muscutrack-{DateTime.Now:yyyy-MM-dd-HHmm}.db3");
+            if (File.Exists(path))
+                File.Delete(path);
+            await db.ExecuteAsync("VACUUM INTO ?", path);
+            return path;
+        }
+
+        // Replaces the database by a backup. Throws InvalidDataException if the file is not one.
+        public async Task RestoreAsync(Stream backup)
+        {
+            var temp = Path.Combine(FileSystem.CacheDirectory, "restore.db3");
+            await using (var file = File.Create(temp))
+                await backup.CopyToAsync(file);
+
+            await CheckBackupAsync(temp);
+
+            // Close the current connection, replace the file, open again on the next call
+            if (_initTask is not null)
+            {
+                var db = await _initTask;
+                await db.CloseAsync();
+                _initTask = null;
+            }
+            File.Copy(temp, DatabasePath, overwrite: true);
+            foreach (var suffix in new[] { "-wal", "-shm", "-journal" })
+                if (File.Exists(DatabasePath + suffix))
+                    File.Delete(DatabasePath + suffix);
+            File.Delete(temp);
+        }
+
+        private static async Task CheckBackupAsync(string path)
+        {
+            // Every SQLite file starts with "SQLite format 3\0"
+            var header = new byte[16];
+            await using (var file = File.OpenRead(path))
+                if (await file.ReadAsync(header) < 16 || System.Text.Encoding.ASCII.GetString(header, 0, 15) != "SQLite format 3")
+                    throw new InvalidDataException("Ce fichier n'est pas une base SQLite.");
+
+            var db = new SQLiteAsyncConnection(path, SQLiteOpenFlags.ReadOnly);
+            try
+            {
+                int tables = await db.ExecuteScalarAsync<int>(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('Workout', 'ExerciseSet', 'ProgramDay')");
+                if (tables < 3)
+                    throw new InvalidDataException("Ce fichier n'est pas une sauvegarde de MuscuTrack.");
+            }
+            finally
+            {
+                await db.CloseAsync();
+            }
+        }
+
         private static async Task<SQLiteAsyncConnection> InitAsync()
         {
             var db = new SQLiteAsyncConnection(DatabasePath,
