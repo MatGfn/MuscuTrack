@@ -55,6 +55,47 @@ namespace MuscuTrack.Services
                 .ToListAsync();
         }
 
+        public async Task<List<Workout>> GetAllWorkoutsAsync()
+        {
+            var db = await GetDatabaseAsync();
+            return await db.Table<Workout>().ToListAsync();
+        }
+
+        // Most recent personal records: a set is a record when its weight beats
+        // every previous set of the same exercise. One record per exercise, newest first.
+        public async Task<List<PersonalRecord>> GetLatestRecordsAsync(int count)
+        {
+            var db = await GetDatabaseAsync();
+            var workoutDates = (await db.Table<Workout>().ToListAsync()).ToDictionary(w => w.Id, w => w.Date);
+            var exerciseNames = (await db.Table<Exercise>().ToListAsync()).ToDictionary(e => e.Id, e => e.Name);
+            var sets = await db.Table<ExerciseSet>().Where(s => s.Weight != null).ToListAsync();
+
+            var best = new Dictionary<int, double>();          // exerciseId -> best weight so far
+            var records = new Dictionary<int, (DateTime Date, PersonalRecord Record)>(); // last record per exercise
+
+            foreach (var set in sets.OrderBy(s => workoutDates[s.WorkoutId]).ThenBy(s => s.Id))
+            {
+                double weight = set.Weight!.Value;
+                if (best.TryGetValue(set.ExerciseId, out var previous) && weight > previous)
+                {
+                    records[set.ExerciseId] = (workoutDates[set.WorkoutId], new PersonalRecord
+                    {
+                        ExerciseName = exerciseNames[set.ExerciseId],
+                        Weight = weight,
+                        Reps = set.Reps ?? 0
+                    });
+                }
+                if (!best.ContainsKey(set.ExerciseId) || weight > previous)
+                    best[set.ExerciseId] = weight;
+            }
+
+            return records.Values
+                .OrderByDescending(r => r.Date)
+                .Take(count)
+                .Select(r => r.Record)
+                .ToList();
+        }
+
         // Number of exercises and estimated duration of a program day's session.
         public async Task<(int ExerciseCount, int EstimatedMinutes)> GetSessionSummaryAsync(int programDayId)
         {

@@ -40,7 +40,9 @@ Fait (leçons 1 à 6) :
 
 - Leçon 10 terminée : `Services/DataService.cs` (singleton) : base `FileSystem.AppDataDirectory/muscutrack.db3`, initialisation paresseuse (`_initTask ??= InitAsync()`) qui fait `CreateTablesAsync` des 7 tables, `GetProgramDaysAsync()`. Injection dans `MauiProgram` : `AddSingleton<DataService>`, `AddTransient<HomeViewModel>`, `AddTransient<HomePage>` ; le Shell résout `HomePage(HomeViewModel)` par le conteneur. `HomePage.OnAppearing` appelle `HomeViewModel.LoadAsync()`.
 
-Prochaine étape, leçon 11 : accueil branché sur la base (données de démo au premier lancement).
+- Leçon 11 terminée : `Services/DemoData.cs` remplit la base au premier lancement (table `ProgramDay` vide) : 18 exercices, programme (repos mercredi et dimanche, circuit le samedi), 6 semaines de séances avec charges +2,5 kg/semaine, poids. `DataService` : `GetWorkoutsBetweenAsync`, `GetAllWorkoutsAsync`, `GetSessionSummaryAsync` (nombre d'exercices + durée estimée arrondie à 5 min), `GetLatestRecordsAsync` (série qui bat le meilleur poids précédent de l'exercice). `HomeViewModel.LoadAsync` construit tout l'accueil depuis la base (plus aucune valeur factice) ; propriétés en `[ObservableProperty]` car remplies après l'affichage. Nouveau `DayStatus.Missed` (séance passée non faite, affichée comme `Rest`). Bouton « Démarrer » masqué un jour de repos (`HasSessionToday`).
+
+Prochaine étape, leçon 12 : import de free-exercise-db.
 
 À faire plus tard : trait de séparation au-dessus de la barre d'onglets (`#26292E` dans le mockup), bouton profil dans l'en-tête de l'accueil (leçon 26), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 

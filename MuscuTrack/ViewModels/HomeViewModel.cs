@@ -34,15 +34,13 @@ namespace MuscuTrack.ViewModels
         [ObservableProperty]
         public partial int SessionsPlanned { get; set; }
 
-        // Fake data until lesson 11c.
-        public int SessionsThisMonth { get; } = 7;
-        public int WeekStreak { get; } = 5;
+        [ObservableProperty]
+        public partial int SessionsThisMonth { get; set; }
 
-        public ObservableCollection<PersonalRecord> LatestRecords { get; } = new()
-        {
-            new PersonalRecord { ExerciseName = "Développé couché", Weight = 82.5, Reps = 5 },
-            new PersonalRecord { ExerciseName = "Squat", Weight = 110, Reps = 5 }
-        };
+        [ObservableProperty]
+        public partial int WeekStreak { get; set; }
+
+        public ObservableCollection<PersonalRecord> LatestRecords { get; } = new();
 
         // Called by HomePage.OnAppearing: reloads everything from the database.
         public async Task LoadAsync()
@@ -50,8 +48,7 @@ namespace MuscuTrack.ViewModels
             var programDays = (await _dataService.GetProgramDaysAsync())
                 .ToDictionary(d => d.DayOfWeek);
 
-            int offset = ((int)Today.DayOfWeek + 6) % 7;
-            var monday = Today.AddDays(-offset);
+            var monday = StartOfWeek(Today);
             var workouts = await _dataService.GetWorkoutsBetweenAsync(monday, monday.AddDays(7));
 
             // The week row
@@ -89,6 +86,39 @@ namespace MuscuTrack.ViewModels
                 TodayDetails = "Pas de séance prévue aujourd'hui";
                 HasSessionToday = false;
             }
+
+            // Stats
+            var allWorkouts = await _dataService.GetAllWorkoutsAsync();
+            var firstOfMonth = new DateTime(Today.Year, Today.Month, 1);
+            SessionsThisMonth = allWorkouts.Count(w => w.Date >= firstOfMonth);
+            WeekStreak = CountWeekStreak(allWorkouts);
+
+            // Latest records
+            LatestRecords.Clear();
+            foreach (var record in await _dataService.GetLatestRecordsAsync(2))
+                LatestRecords.Add(record);
+        }
+
+        // Monday of the week containing date
+        private static DateTime StartOfWeek(DateTime date) =>
+            date.Date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
+
+        // Consecutive weeks with at least one workout, going back in time.
+        // The current week counts only if it already has a workout (it is not over yet).
+        private int CountWeekStreak(List<Workout> workouts)
+        {
+            var activeWeeks = workouts.Select(w => StartOfWeek(w.Date)).ToHashSet();
+            var week = StartOfWeek(Today);
+            if (!activeWeeks.Contains(week))
+                week = week.AddDays(-7);
+
+            int streak = 0;
+            while (activeWeeks.Contains(week))
+            {
+                streak++;
+                week = week.AddDays(-7);
+            }
+            return streak;
         }
 
         private DayStatus GetStatus(DateTime date, bool isRest, bool isDone) => date switch
