@@ -3,7 +3,7 @@
 Application Android personnelle de suivi des séances de musculation : exercices, programme de la semaine, saisie des séries (répétitions + poids, ou durée tenue), historique et progression.
 
 - Stack : **.NET 10 MAUI**, C#, XAML. Cible principale : **Android** (téléphone Samsung, déploiement USB depuis Visual Studio). iOS et Windows restent dans le projet mais ne sont pas prioritaires.
-- Données : **SQLite en local** (prévu : `sqlite-net-pcl`), pas de serveur.
+- Données : **SQLite en local** avec `sqlite-net-pcl` **1.11.285** (embarque SQLitePCLRaw 3.0 et le moteur natif `SourceGear.sqlite3` : ne **pas** ajouter `SQLitePCLRaw.bundle_green` 2.1.x, qui entrerait en conflit), pas de serveur.
 - Architecture : **MVVM** avec `CommunityToolkit.Mvvm` 8.4.2.
 - Packages : `Microsoft.Maui.Controls` doit rester sur `Version="$(MauiVersion)"` (workload MAUI 10.0.110). Ne jamais accepter une mise à jour NuGet vers les packages 11.x : ils exigent le workload MAUI 11 et cassent la restauration de tous les packages.
 - Dépôt : GitHub `MatGfn/MuscuTrack`, branche `main`.
@@ -36,7 +36,9 @@ Fait (leçons 1 à 6) :
 
 - Leçon 8 terminée : `MainPage` renommée `Views/HomePage` (namespace `MuscuTrack.Views`). `AppShell.xaml` : `TabBar` à 4 `ShellContent` (routes `home`, `program`, `history`, `exercises`), pages provisoires `ProgramPage`, `HistoryPage`, `ExercisesPage`. Icônes d'onglets : SVG du mockup dans `Resources/Images/tab_*.svg`, référencées en `.png` (converties au build). Style `Shell` réécrit sans `AppThemeBinding` : `NavBarIsVisible=False`, fonds `Background`, onglet actif `Accent`, inactifs `TextSecondary`.
 
-Prochaine étape, leçon 9 : SQLite et modèle (blocs, circuits).
+- Leçon 9 terminée : tables dans `Models/` (attributs sqlite-net) : `Exercise` (+ enum `MeasureType`), `ProgramDay` (`DayOfWeek` unique, `Name` null = repos, `IsRest` en `[Ignore]`), `Block` (+ enum `BlockType`, `Position`, tours et repos en secondes), `BlockExercise` (objectif séries/reps/charge/durée, repos entre séries), `Workout` (+ enum `CalorieMethod`, copie du nom de séance), `ExerciseSet` (`Round` pour les circuits), `WeightEntry`. Relations = simples `int ...Id` indexés (pas de navigation). Durées en secondes (`int`), jamais en `TimeSpan`.
+
+Prochaine étape, leçon 10 : `DataService` et injection de dépendances.
 
 À faire plus tard : trait de séparation au-dessus de la barre d'onglets (`#26292E` dans le mockup), bouton profil dans l'en-tête de l'accueil (leçon 26), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 
