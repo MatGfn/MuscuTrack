@@ -53,6 +53,9 @@ namespace MuscuTrack
             builder.Services.AddTransient<SummaryPage>();
             builder.Services.AddTransient<HistoryViewModel>();
             builder.Services.AddTransient<HistoryPage>();
+            builder.Services.AddSingleton<ProfileSettings>();
+            builder.Services.AddTransient<ProfileViewModel>();
+            builder.Services.AddTransient<ProfilePage>();
             builder.Services.AddTransient<ExercisesViewModel>();
             builder.Services.AddTransient<ExercisesPage>();
             builder.Services.AddTransient<ExerciseDetailViewModel>();

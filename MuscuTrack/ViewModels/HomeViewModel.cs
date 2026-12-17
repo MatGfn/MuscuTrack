@@ -135,5 +135,8 @@ namespace MuscuTrack.ViewModels
             _ when date < Today => DayStatus.Missed,
             _ => DayStatus.Planned
         };
+
+        [RelayCommand]
+        private Task OpenProfileAsync() => Shell.Current.GoToAsync("profile");
     }
 }

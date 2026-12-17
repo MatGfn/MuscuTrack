@@ -151,6 +151,29 @@ namespace MuscuTrack.Services
             return entry?.WeightKg;
         }
 
+        public async Task<List<WeightEntry>> GetWeightEntriesAsync()
+        {
+            var db = await GetDatabaseAsync();
+            return await db.Table<WeightEntry>().OrderBy(w => w.Date).ToListAsync();
+        }
+
+        // One entry per day: today's entry is replaced
+        public async Task SaveWeightAsync(double weightKg)
+        {
+            var db = await GetDatabaseAsync();
+            var today = DateTime.Today;
+            var entry = await db.Table<WeightEntry>().Where(w => w.Date >= today).FirstOrDefaultAsync();
+            if (entry is null)
+            {
+                await db.InsertAsync(new WeightEntry { Date = today, WeightKg = weightKg });
+            }
+            else
+            {
+                entry.WeightKg = weightKg;
+                await db.UpdateAsync(entry);
+            }
+        }
+
         public async Task<List<ExerciseSet>> GetAllSetsAsync()
         {
             var db = await GetDatabaseAsync();

@@ -15,6 +15,16 @@
                     <Label Text="{Binding Today, StringFormat='{0:dddd d MMMM}'}" TextTransform="Uppercase" Style="{StaticResource Overline}" />
                     <Label Text="Prêt pour la séance ?" Style="{StaticResource Title}" />
                 </VerticalStackLayout>
+                <Border Grid.Column="1" WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                        BackgroundColor="{StaticResource CardBackground}" VerticalOptions="Center"
+                        SemanticProperties.Description="Profil">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding OpenProfileCommand}" />
+                    </Border.GestureRecognizers>
+                    <Path Data="M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8M4 21a8 8 0 0 1 16 0" Stroke="{StaticResource Text}"
+                          StrokeThickness="2" StrokeLineCap="Round" Aspect="Uniform"
+                          WidthRequest="18" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
             </Grid>
 
             <Border Style="{StaticResource Card}" Stroke="{StaticResource Accent}" StrokeThickness="2">

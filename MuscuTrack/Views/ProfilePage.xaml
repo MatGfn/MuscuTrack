@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:MuscuTrack.Controls"
+             xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
+             x:Class="MuscuTrack.Views.ProfilePage"
+             x:DataType="vm:ProfileViewModel"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto, *, Auto" RowSpacing="16" Padding="20,20,20,24">
+
+        <HorizontalStackLayout Spacing="12">
+            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                    BackgroundColor="{StaticResource CardBackground}" SemanticProperties.Description="Retour à l'accueil">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M15 18l-6-6 6-6" Stroke="{StaticResource Text}" StrokeThickness="2"
+                      StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                      WidthRequest="10" HeightRequest="16" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Label Text="Profil" Style="{StaticResource Title}" FontSize="28" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16">
+
+                <!-- Your info: tap a tile to change it -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="TES INFOS" Style="{StaticResource Overline}" Margin="0,0,0,2" />
+                    <Grid ColumnDefinitions="*, *, *" ColumnSpacing="8">
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12" StrokeShape="RoundRectangle 14">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding EditWeightCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Poids" Style="{StaticResource SecondaryText}" FontSize="12" />
+                            <Label Text="{Binding WeightText}" FontFamily="SpaceGroteskBold" FontSize="22" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12" StrokeShape="RoundRectangle 14">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding EditAgeCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Âge" Style="{StaticResource SecondaryText}" FontSize="12" />
+                            <Label Text="{Binding AgeText}" FontFamily="SpaceGroteskBold" FontSize="22" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="12" StrokeShape="RoundRectangle 14">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding EditSexCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Sexe" Style="{StaticResource SecondaryText}" FontSize="12" />
+                            <Label Text="{Binding SexText}" FontFamily="SpaceGroteskBold" FontSize="22" />
+                        </VerticalStackLayout>
+                    </Border>
+                    </Grid>
+                    <Label Style="{StaticResource SecondaryText}" FontSize="13">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding WeightDateText}" />
+                                <Span Text=" · " />
+                                <Span Text="Voir l'évolution" TextColor="{StaticResource Accent}" FontFamily="InterSemiBold">
+                                    <Span.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ToggleChartCommand}" />
+                                    </Span.GestureRecognizers>
+                                </Span>
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+
+                    <!-- Weight curve (same LineChart as the history) -->
+                    <Border Style="{StaticResource Card}" Padding="16,12" IsVisible="{Binding IsChartVisible}">
+                        <VerticalStackLayout Spacing="6">
+                            <controls:LineChart HeightRequest="110" Points="{Binding WeightPoints}"
+                                                LineColor="{StaticResource Accent}" GridColor="{StaticResource Outline}"
+                                                HoleColor="{StaticResource Background}" />
+                            <Label Text="{Binding WeightRangeText}" Style="{StaticResource SecondaryText}" FontSize="12" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Calorie method: three "radio buttons" -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="CALCUL DES CALORIES" Style="{StaticResource Overline}" Margin="0,0,0,2" />
+                <Border Style="{StaticResource Card}" Padding="14,12" StrokeShape="RoundRectangle 14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetCalorieModeCommand}" CommandParameter="Automatic" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsAutomatic}" Value="True">
+                            <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Grid ColumnDefinitions="20, *" ColumnSpacing="12">
+                        <!-- Radio circle: colors only from triggers (a local value would beat them) -->
+                        <Ellipse WidthRequest="20" HeightRequest="20" StrokeThickness="2" VerticalOptions="Center">
+                            <Ellipse.Triggers>
+                                <DataTrigger TargetType="Ellipse" Binding="{Binding IsAutomatic}" Value="False">
+                                    <Setter Property="Stroke" Value="{StaticResource Outline}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Ellipse" Binding="{Binding IsAutomatic}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                </DataTrigger>
+                            </Ellipse.Triggers>
+                        </Ellipse>
+                        <Ellipse WidthRequest="10" HeightRequest="10" Fill="{StaticResource Accent}"
+                                 HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding IsAutomatic}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="Automatique" FontFamily="InterSemiBold" FontSize="15" />
+                            <Label Text="Pouls de la montre si disponible, sinon MET" Style="{StaticResource SecondaryText}" FontSize="13" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}" Padding="14,12" StrokeShape="RoundRectangle 14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetCalorieModeCommand}" CommandParameter="HeartRate" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsHeartRate}" Value="True">
+                            <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Grid ColumnDefinitions="20, *" ColumnSpacing="12">
+                        <!-- Radio circle: colors only from triggers (a local value would beat them) -->
+                        <Ellipse WidthRequest="20" HeightRequest="20" StrokeThickness="2" VerticalOptions="Center">
+                            <Ellipse.Triggers>
+                                <DataTrigger TargetType="Ellipse" Binding="{Binding IsHeartRate}" Value="False">
+                                    <Setter Property="Stroke" Value="{StaticResource Outline}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Ellipse" Binding="{Binding IsHeartRate}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                </DataTrigger>
+                            </Ellipse.Triggers>
+                        </Ellipse>
+                        <Ellipse WidthRequest="10" HeightRequest="10" Fill="{StaticResource Accent}"
+                                 HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding IsHeartRate}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="Fréquence cardiaque" FontFamily="InterSemiBold" FontSize="15" />
+                            <Label Text="Formule de Keytel · nécessite une montre" Style="{StaticResource SecondaryText}" FontSize="13" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}" Padding="14,12" StrokeShape="RoundRectangle 14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetCalorieModeCommand}" CommandParameter="Met" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsMet}" Value="True">
+                            <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                            <Setter Property="StrokeThickness" Value="2" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Grid ColumnDefinitions="20, *" ColumnSpacing="12">
+                        <!-- Radio circle: colors only from triggers (a local value would beat them) -->
+                        <Ellipse WidthRequest="20" HeightRequest="20" StrokeThickness="2" VerticalOptions="Center">
+                            <Ellipse.Triggers>
+                                <DataTrigger TargetType="Ellipse" Binding="{Binding IsMet}" Value="False">
+                                    <Setter Property="Stroke" Value="{StaticResource Outline}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Ellipse" Binding="{Binding IsMet}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                </DataTrigger>
+                            </Ellipse.Triggers>
+                        </Ellipse>
+                        <Ellipse WidthRequest="10" HeightRequest="10" Fill="{StaticResource Accent}"
+                                 HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding IsMet}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="MET" FontFamily="InterSemiBold" FontSize="15" />
+                            <Label Text="Selon le type de bloc et sa durée" Style="{StaticResource SecondaryText}" FontSize="13" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button Grid.Row="2" Text="Enregistrer" Command="{Binding SaveCommand}" />
+    </Grid>
+
+</ContentPage>
