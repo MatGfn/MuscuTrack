@@ -34,9 +34,11 @@ Fait (leçons 1 à 6) :
 
 - Leçon 7b/7c terminées : « CETTE SEMAINE x / y séances » (`SessionsDone`/`SessionsPlanned` calculés depuis `Days`, `FormattedString` + `Span`), deux cartes de stats (`SessionsThisMonth`, `WeekStreak`, style `StatValue`), « DERNIERS RECORDS » (`Models/PersonalRecord.cs`, `LatestRecords`, `BindableLayout` sur un `VerticalStackLayout`, style `ListRow`, icône trophée en `Path` avec le tracé SVG du mockup). Valeurs factices.
 
-Prochaine étape, leçon 8 : navigation Shell, 4 onglets, `MainPage` → `HomePage`.
+- Leçon 8 terminée : `MainPage` renommée `Views/HomePage` (namespace `MuscuTrack.Views`). `AppShell.xaml` : `TabBar` à 4 `ShellContent` (routes `home`, `program`, `history`, `exercises`), pages provisoires `ProgramPage`, `HistoryPage`, `ExercisesPage`. Icônes d'onglets : SVG du mockup dans `Resources/Images/tab_*.svg`, référencées en `.png` (converties au build). Style `Shell` réécrit sans `AppThemeBinding` : `NavBarIsVisible=False`, fonds `Background`, onglet actif `Accent`, inactifs `TextSecondary`.
 
-À faire plus tard : renommer `MainPage` en `HomePage` (leçon 8), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
+Prochaine étape, leçon 9 : SQLite et modèle (blocs, circuits).
+
+À faire plus tard : trait de séparation au-dessus de la barre d'onglets (`#26292E` dans le mockup), bouton profil dans l'en-tête de l'accueil (leçon 26), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 
 ## Design
 
