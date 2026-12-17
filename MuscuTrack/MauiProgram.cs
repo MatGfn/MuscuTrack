@@ -38,6 +38,8 @@ namespace MuscuTrack
             builder.Services.AddTransient<ExercisesPage>();
             builder.Services.AddTransient<ExerciseDetailViewModel>();
             builder.Services.AddTransient<ExerciseDetailPage>();
+            builder.Services.AddTransient<NewExerciseViewModel>();
+            builder.Services.AddTransient<NewExercisePage>();
 
             // Handler customization: removes the Android underline of every Entry
             // (the native EditText draws it; MAUI has no property for it).

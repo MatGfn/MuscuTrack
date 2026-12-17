@@ -21,6 +21,9 @@ namespace MuscuTrack.ViewModels
         [ObservableProperty] public partial string Name { get; set; } = "";
         [ObservableProperty] public partial ImageSource? StartImage { get; set; }
         [ObservableProperty] public partial ImageSource? EndImage { get; set; }
+        [ObservableProperty] public partial bool HasTwoImages { get; set; }
+        [ObservableProperty] public partial bool HasSingleImage { get; set; }
+        [ObservableProperty] public partial bool HasInstructions { get; set; }
         [ObservableProperty] public partial IReadOnlyList<MuscleChip> Muscles { get; set; } = [];
         [ObservableProperty] public partial string EquipmentLabel { get; set; } = "";
         [ObservableProperty] public partial string MeasureLabel { get; set; } = "";
@@ -46,6 +49,8 @@ namespace MuscuTrack.ViewModels
             Name = exercise.Name;
             StartImage = ExerciseImages.GetSource(exercise.ImagePath, exercise.IsCustom);
             EndImage = ExerciseImages.GetSource(exercise.SecondImagePath, exercise.IsCustom);
+            HasTwoImages = StartImage is not null && EndImage is not null;
+            HasSingleImage = StartImage is not null && EndImage is null;
 
             Muscles = SplitKeys(exercise.Muscles).Select(m => new MuscleChip(ExerciseTranslations.TranslateMuscle(m), true))
                 .Concat(SplitKeys(exercise.SecondaryMuscles).Select(m => new MuscleChip(ExerciseTranslations.TranslateMuscle(m), false)))
@@ -54,6 +59,7 @@ namespace MuscuTrack.ViewModels
             EquipmentLabel = ExerciseTranslations.TranslateEquipment(exercise.Equipment);
             MeasureLabel = exercise.MeasureType == MeasureType.Duration ? "Durée" : "Reps + poids";
             Instructions = exercise.Instructions ?? "";
+            HasInstructions = Instructions.Length > 0;
 
             var sessions = await _dataService.GetExerciseHistoryAsync(id);
 

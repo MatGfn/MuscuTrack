@@ -9,11 +9,23 @@
     <!-- Header, search and filters stay on top; only the list scrolls (row 3 = *) -->
     <Grid RowDefinitions="Auto, Auto, Auto, *" RowSpacing="16" Padding="20,28,20,0">
 
-        <!-- Header -->
-        <VerticalStackLayout Spacing="4">
-            <Label Text="{Binding Exercises.Count, StringFormat='{0} EXERCICES'}" Style="{StaticResource Overline}" />
-            <Label Text="Exercices" Style="{StaticResource Title}" />
-        </VerticalStackLayout>
+        <!-- Header: title on the left, "+" button on the right -->
+        <Grid ColumnDefinitions="*, Auto">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding Exercises.Count, StringFormat='{0} EXERCICES'}" Style="{StaticResource Overline}" />
+                <Label Text="Exercices" Style="{StaticResource Title}" />
+            </VerticalStackLayout>
+            <Border Grid.Column="1" WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                    BackgroundColor="{StaticResource Accent}" VerticalOptions="End"
+                    SemanticProperties.Description="Créer un exercice">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding AddExerciseCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M12 5v14M5 12h14" Stroke="{StaticResource Background}" StrokeThickness="2.6"
+                      StrokeLineCap="Round" Aspect="Uniform" WidthRequest="18" HeightRequest="18"
+                      HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+        </Grid>
 
         <!-- Search -->
         <Border Grid.Row="1" Style="{StaticResource ListRow}" Padding="14,0" HeightRequest="48">
