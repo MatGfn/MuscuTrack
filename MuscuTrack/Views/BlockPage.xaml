@@ -2,12 +2,13 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:MuscuTrack.Controls"
+             xmlns:models="clr-namespace:MuscuTrack.Models"
              xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
              x:Class="MuscuTrack.Views.BlockPage"
              x:DataType="vm:BlockViewModel"
              Shell.TabBarIsVisible="False">
 
-    <Grid RowDefinitions="Auto, *, Auto" Padding="20,20,20,20" RowSpacing="16">
+    <Grid RowDefinitions="Auto, Auto, *, Auto" Padding="20,20,20,20" RowSpacing="14">
 
         <!-- Header -->
         <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
@@ -22,7 +23,7 @@
             </Border>
             <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                 <Label Text="{Binding Heading}" Style="{StaticResource Overline}" />
-                <Label Text="Exercice classique" Style="{StaticResource Title}" FontSize="24" />
+                <Label Text="{Binding TypeTitle}" Style="{StaticResource Title}" FontSize="24" />
             </VerticalStackLayout>
             <!-- Delete (existing block only) -->
             <Border Grid.Column="2" WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
@@ -37,7 +38,50 @@
             </Border>
         </Grid>
 
-        <ScrollView Grid.Row="1">
+        <!-- Segmented control: the selected option is Accent (DataTrigger on IsCircuit) -->
+        <Border Grid.Row="1" BackgroundColor="{StaticResource CardBackground}" StrokeThickness="0"
+                StrokeShape="RoundRectangle 14" Padding="4">
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="4">
+                <!-- No local BackgroundColor/TextColor here: a local value beats a trigger -->
+                <Border Style="{StaticResource SegmentOption}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetStandardCommand}" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsCircuit}" Value="False">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="Exercice classique" Style="{StaticResource SegmentLabel}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsCircuit}" Value="False">
+                                <Setter Property="TextColor" Value="{StaticResource Background}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource SegmentOption}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetCircuitCommand}" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsCircuit}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="Circuit" Style="{StaticResource SegmentLabel}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsCircuit}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource Background}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ===== Standard block ===== -->
+        <ScrollView Grid.Row="2" IsVisible="{Binding IsStandard}">
             <VerticalStackLayout Spacing="12">
 
                 <!-- Exercise: tap to choose it in the library -->
@@ -77,7 +121,69 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <Button Grid.Row="2" Text="Enregistrer" Command="{Binding SaveCommand}" />
+        <!-- ===== Circuit: the form is the Header of the list, so everything scrolls together ===== -->
+        <CollectionView Grid.Row="2" IsVisible="{Binding IsCircuit}"
+                        ItemsSource="{Binding CircuitItems}" CanReorderItems="True"
+                        SelectionMode="Single" SelectedItem="{Binding SelectedCircuitItem}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="6" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="12" Padding="0,0,0,8">
+                    <Label Text="NOM" Style="{StaticResource Overline}" />
+                    <Border Style="{StaticResource ListRow}" Padding="14,0" HeightRequest="48">
+                        <Entry Text="{Binding CircuitName}" Placeholder="Ex. : Circuit finisher" VerticalOptions="Center" />
+                    </Border>
+                    <controls:NumberStepper Title="Tours" Value="{Binding Rounds}" Minimum="1" Maximum="20" />
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                        <controls:NumberStepper Title="Repos exercices" Value="{Binding RestBetweenExercises}"
+                                                Step="5" Maximum="300" IsDuration="True" />
+                        <controls:NumberStepper Grid.Column="1" Title="Repos tours" Value="{Binding RestBetweenRounds}"
+                                                Step="15" Maximum="600" IsDuration="True" />
+                    </Grid>
+                    <VerticalStackLayout Spacing="2" Margin="0,6,0,0">
+                        <Label Text="EXERCICES DU CIRCUIT" Style="{StaticResource Overline}" />
+                        <Label Text="Appui long pour déplacer, touchez pour modifier." Style="{StaticResource SecondaryText}" FontSize="12" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:CircuitItem">
+                    <Border Style="{StaticResource ListRow}" Padding="10,6,8,6">
+                        <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="10">
+                            <!-- Drag handle (6 dots) -->
+                            <Path Data="M8 4.4a1.6 1.6 0 1 1 0 3.2a1.6 1.6 0 1 1 0-3.2M8 10.4a1.6 1.6 0 1 1 0 3.2a1.6 1.6 0 1 1 0-3.2M8 16.4a1.6 1.6 0 1 1 0 3.2a1.6 1.6 0 1 1 0-3.2M16 4.4a1.6 1.6 0 1 1 0 3.2a1.6 1.6 0 1 1 0-3.2M16 10.4a1.6 1.6 0 1 1 0 3.2a1.6 1.6 0 1 1 0-3.2M16 16.4a1.6 1.6 0 1 1 0 3.2a1.6 1.6 0 1 1 0-3.2" Fill="{StaticResource TextSecondary}"
+                                  Aspect="Uniform" WidthRequest="14" HeightRequest="18" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="{Binding Name}" FontFamily="InterSemiBold" FontSize="15"
+                                   VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                            <Border Grid.Column="2" BackgroundColor="{StaticResource ButtonSecondary}" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 10" Padding="12,0" HeightRequest="36">
+                                <Label Text="{Binding TargetText}" FontFamily="InterSemiBold" FontSize="14" VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <Border Style="{StaticResource DashedButton}" HeightRequest="44" StrokeShape="RoundRectangle 12" Margin="0,8,0,0">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ChooseExerciseCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="+ Ajouter un exercice" FontFamily="InterSemiBold" FontSize="14"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <!-- Footer: estimate (circuit) and Save -->
+        <VerticalStackLayout Grid.Row="3" Spacing="8">
+            <Label Text="{Binding Summary}" Style="{StaticResource SecondaryText}" FontSize="13"
+                   HorizontalOptions="Center" IsVisible="{Binding IsCircuit}" />
+            <Button Text="Enregistrer" Command="{Binding SaveCommand}" />
+        </VerticalStackLayout>
     </Grid>
 
 </ContentPage>

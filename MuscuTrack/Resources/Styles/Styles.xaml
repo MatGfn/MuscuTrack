@@ -143,6 +143,22 @@
         <Setter Property="Padding" Value="16,12" />
     </Style>
 
+    <!-- Segmented control option (block editor) -->
+    <Style TargetType="Border" x:Key="SegmentOption">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="HeightRequest" Value="40" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="SegmentLabel">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
     <!-- NumberStepper "-" and "+" -->
     <Style TargetType="Border" x:Key="StepperButton">
         <Setter Property="BackgroundColor" Value="{StaticResource ButtonSecondary}" />
