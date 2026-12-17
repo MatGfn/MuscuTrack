@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:MuscuTrack.Models"
              x:Class="MuscuTrack.MainPage">
 
     <ScrollView>
@@ -9,56 +10,30 @@
             <!-- En-tête : textes à gauche, bouton réglages à droite -->
             <Grid ColumnDefinitions="*, Auto">
                 <VerticalStackLayout Spacing="4">
-                    <Label Text="MERCREDI 18 NOVEMBRE" Style="{StaticResource Surtitre}" />
-                    <Label Text="Prêt pour la séance ?" Style="{StaticResource Titre}" />
+                    <Label Text="MERCREDI 18 NOVEMBRE" Style="{StaticResource Overline}" />
+                    <Label Text="Prêt pour la séance ?" Style="{StaticResource Title}" />
                 </VerticalStackLayout>
             </Grid>
 
-            <Border Style="{StaticResource Carte}" Stroke="{StaticResource Accent}" StrokeThickness="2">
+            <Border Style="{StaticResource Card}" Stroke="{StaticResource Accent}" StrokeThickness="2">
                 <VerticalStackLayout Spacing="4">
-                    <Label Text="AUJOURD'HUI" Style="{StaticResource Surtitre}" TextColor="{StaticResource Accent}" />
-                    <Label Text="Pectoraux &amp; triceps" Style="{StaticResource Titre}" FontSize="24" Margin="5,0,0,0"/>
-                    <Label Text="4 exercices · environ 55 min" Style="{StaticResource TextSecondaire}" Margin="5,0,0,0"/>
+                    <Label Text="AUJOURD'HUI" Style="{StaticResource Overline}" TextColor="{StaticResource Accent}" />
+                    <Label Text="Pectoraux &amp; triceps" Style="{StaticResource Title}" FontSize="24" Margin="5,0,0,0"/>
+                    <Label Text="4 exercices · environ 55 min" Style="{StaticResource SecondaryText}" Margin="5,0,0,0"/>
                     <Button Text="Démarrer la séance" Margin="0,12,0,0"/>
                 </VerticalStackLayout>
             </Border>
 
-            <Grid ColumnDefinitions="*,*,*,*,*,*,*">
-                <VerticalStackLayout Grid.Column="0" Spacing="8">
-                    <Label Text="L" Style="{StaticResource LettreJour}" />
-                    <Border Style="{StaticResource RondJour}"/>
-                </VerticalStackLayout>
-
-                <VerticalStackLayout Grid.Column="1" Spacing="8">
-                    <Label Text="M" Style="{StaticResource LettreJour}" />
-                    <Border Style="{StaticResource RondJour}"/>
-                </VerticalStackLayout>
-
-                <VerticalStackLayout Grid.Column="2" Spacing="8">
-                    <Label Text="M" Style="{StaticResource LettreJour}" />
-                    <Border Style="{StaticResource RondJour}"/>
-                </VerticalStackLayout>
-
-                <VerticalStackLayout Grid.Column="3" Spacing="8">
-                    <Label Text="J" Style="{StaticResource LettreJour}" />
-                    <Border Style="{StaticResource RondJour}"/>
-                </VerticalStackLayout>
-
-                <VerticalStackLayout Grid.Column="4" Spacing="8">
-                    <Label Text="V" Style="{StaticResource LettreJour}" />
-                    <Border Style="{StaticResource RondJour}"/>
-                </VerticalStackLayout>
-
-                <VerticalStackLayout Grid.Column="5" Spacing="8">
-                    <Label Text="S" Style="{StaticResource LettreJour}" />
-                    <Border Style="{StaticResource RondJour}"/>
-                </VerticalStackLayout>
-
-                <VerticalStackLayout Grid.Column="6" Spacing="8">
-                    <Label Text="D" Style="{StaticResource LettreJour}" />
-                    <Border Style="{StaticResource RondJour}"/>
-                </VerticalStackLayout>
-            </Grid>
+            <FlexLayout JustifyContent="SpaceBetween" BindableLayout.ItemsSource="{Binding Days}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:WeekDay">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding Letter}" Style="{StaticResource DayLetter}" />
+                            <Border Style="{StaticResource DayCircle}"/>
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
 
         </VerticalStackLayout>
     </ScrollView>

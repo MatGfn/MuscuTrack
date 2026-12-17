@@ -4,14 +4,15 @@ Application Android personnelle de suivi des séances de musculation : exercices
 
 - Stack : **.NET 10 MAUI**, C#, XAML. Cible principale : **Android** (téléphone Samsung, déploiement USB depuis Visual Studio). iOS et Windows restent dans le projet mais ne sont pas prioritaires.
 - Données : **SQLite en local** (prévu : `sqlite-net-pcl`), pas de serveur.
-- Architecture : **MVVM** avec `CommunityToolkit.Mvvm` (pas encore installé).
+- Architecture : **MVVM** avec `CommunityToolkit.Mvvm` 8.4.2.
+- Packages : `Microsoft.Maui.Controls` doit rester sur `Version="$(MauiVersion)"` (workload MAUI 10.0.110). Ne jamais accepter une mise à jour NuGet vers les packages 11.x : ils exigent le workload MAUI 11 et cassent la restauration de tous les packages.
 - Dépôt : GitHub `MatGfn/MuscuTrack`, branche `main`.
 
 ## Mode de travail : IMPORTANT
 
 Mathieu **apprend** MAUI avec ce projet. Il est développeur C# (environ 3 ans, WPF, ASP.NET Core, Angular), mais c'est sa première app mobile.
 
-- Réponds **en français**.
+- Réponds **en français**, mais écris **tout le code en anglais** (voir Conventions).
 - **Explique avant de coder.** Pour chaque notion nouvelle, dis à quoi elle sert et compare avec WPF quand c'est pertinent (DataContext/BindingContext, ItemsControl/BindableLayout, StackPanel/VerticalStackLayout...).
 - **Ne fais pas le travail à sa place** : donne un squelette ou un exemple, puis laisse-le écrire la suite sous forme d'exercice. Il te renvoie son code et une capture d'écran, et tu le relis (ce qui est bien, ce qui coince, pourquoi).
 - Avance **par petites étapes**, une notion à la fois.
@@ -20,35 +21,33 @@ Mathieu **apprend** MAUI avec ce projet. Il est développeur C# (environ 3 ans, 
 
 ## État actuel (décembre 2026)
 
-Fait :
+Fait (leçons 1 à 5) :
 - Thème sombre : couleurs dans `Resources/Styles/Colors.xaml`, styles dans `Resources/Styles/Styles.xaml`.
 - Polices Inter et Space Grotesk enregistrées dans `MauiProgram.cs`.
 - Splash screen et icône (logo sans texte, fond transparent, couleur `#101010` dans le `.csproj`).
-- `MainPage.xaml` = début de l'écran d'accueil : en-tête, carte « Aujourd'hui », rangée des 7 jours (encore écrite en dur).
+- `MainPage.xaml` : début de l'écran d'accueil (en-tête, carte « Aujourd'hui », rangée des 7 jours).
+- Leçon 5 terminée : `Models/WeekDay.cs` (`Letter`, `Date`, `IsToday`) et `ViewModels/HomeViewModel.cs` (`ObservableCollection<WeekDay> Days`, semaine qui commence le lundi). `BindingContext = new HomeViewModel();` dans `MainPage.xaml.cs`. La rangée des jours est un `FlexLayout JustifyContent="SpaceBetween"` + `BindableLayout` + `DataTemplate x:DataType="models:WeekDay"`.
 
-En cours, leçon 5 (MVVM sur l'accueil) :
-- installer `CommunityToolkit.Mvvm` ;
-- créer `Models/JourSemaine.cs` (Lettre, Date, EstAujourdhui) et `ViewModels/AccueilViewModel.cs` (`ObservableCollection<JourSemaine> Jours`, semaine qui commence le lundi) ;
-- `BindingContext = new AccueilViewModel();` dans `MainPage.xaml.cs` ;
-- remplacer le `Grid` des 7 jours par un `FlexLayout JustifyContent="SpaceBetween"` + `BindableLayout` + `DataTemplate x:DataType="models:JourSemaine"` (bindings compilés) ;
-- étape suivante : mettre aujourd'hui en vert grâce à `EstAujourdhui`, puis rendre la date de l'en-tête dynamique.
+Prochaine étape, leçon 6 : l'état de chaque jour. Une énumération `DayStatus` (`Done`, `Today`, `Planned`, `Rest`) affichée avec des `DataTrigger` ou un convertisseur : rond vert avec coche (`Done`), cercle vert (`Today`), pointillés (`Planned`), gris (`Rest`).
 
-Restes du template à nettoyer plus tard : `dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.
+À faire plus tard : `x:DataType="vm:HomeViewModel"` sur la `ContentPage` (bindings de la page compilés), renommer `MainPage` en `HomePage` (leçon 8), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 
 ## Design
 
-Style retenu : **« Sombre et sportif »**. Les maquettes (accueil, séance du jour, saisie d'une série) sont sur un canevas Claude Design : https://claude.ai/artifact/Sv3nY9SPkVGBBXN6ddFEJc
+Style retenu : **« Sombre et sportif »**. Le mockup complet (12 écrans, prototype cliquable) est sur un canevas Claude Design : https://claude.ai/artifact/Sv3nY9SPkVGBBXN6ddFEJc (page « MuscuTrack – mockup complet »). Écrans : 1 Accueil, 2 Séance du jour, 3 Saisie d'une série, 4 Exercice chronométré, 5 Séance terminée, 6 Programme de la semaine, 7 Historique, 8 Bibliothèque d'exercices, 9 Détail d'un exercice, 10 Circuit en cours, 11 Configurer un circuit, 12 Profil et calories.
 
-Palette (`Colors.xaml`) :
+Palette (`Colors.xaml`, valeurs actuelles du projet) :
 
 | Clé | Valeur | Usage |
 |---|---|---|
-| `Background` | `#101010` | fond des pages (gris neutre, choisi à la place de `#0E0F11` qui paraissait bleuté sur l'écran Samsung) |
-| `Cartes` | `#1A1C20` | fond des cartes |
+| `Background` | `#1a1919` | fond des pages |
+| `CardBackground` | `#2b2d33` | fond des cartes |
 | `ButtonSecondary` | `#26292E` | boutons secondaires, séparateurs, bouton désactivé |
 | `Text` | `#F2F2F2` | texte principal |
 | `TextSecondary` | `#9BA0A8` | texte secondaire |
 | `Accent` | `#C6F432` | vert fluo : actions principales, élément en cours. Texte posé dessus : `Background` |
+
+Le splash et l'icône utilisent encore `#101010` dans le `.csproj` (et dans `appicon.svg`) : à aligner sur `Background` si on garde `#1a1919`.
 
 Polices (alias **sensibles à la casse**) :
 - `InterRegular` : texte courant
@@ -57,13 +56,13 @@ Polices (alias **sensibles à la casse**) :
 
 Styles existants dans `Styles.xaml` :
 - implicites : `Page` (fond `Background`), `Label` (`Text`, InterRegular), `Button` (fond `Accent`, texte `Background`, InterSemiBold 17, `CornerRadius` 16, `MinimumHeightRequest` 58, état `Disabled`)
-- explicites : `Carte` (Border, `Cartes`, `RoundRectangle 16`, Padding 16), `Surtitre`, `Titre`, `TextSecondaire`, `RondJour` (Border 38x38, rond), `LettreJour`
+- explicites : `Card` (Border, `CardBackground`, `RoundRectangle 16`, Padding 16), `Overline`, `Title`, `SecondaryText`, `DayCircle` (Border 38x38, rond), `DayLetter`
 
 Repères de mise en page : marges de page 20, coins des cartes 16, zones tactiles d'au moins 44.
 
 ## Conventions
 
-- Noms des styles et des classes métier **en français** (`Carte`, `JourSemaine`, `AccueilViewModel`...). Garde la même graphie pour les nouveaux noms (attention au mélange `Text...`/`Texte...`).
+- **Tout le code est en anglais** : classes, propriétés, variables, clés de styles et de couleurs, tables (`WeekDay`, `HomeViewModel`, `Card`, `CardBackground`...). Seuls le texte affiché à l'écran et les explications sont en français.
 - **Un seul thème sombre** : pas d'`AppThemeBinding` dans nos styles, valeurs directes `{StaticResource ...}`.
 - Couleurs toujours via `Colors.xaml`, jamais de valeur hexadécimale en dur dans une page.
 - Factoriser par des styles dès qu'un bloc se répète, puis générer depuis des données (MVVM) plutôt que dupliquer du XAML.
@@ -72,21 +71,36 @@ Repères de mise en page : marges de page 20, coins des cartes 16, zones tactile
 
 ## Modèle de données prévu
 
-- **Exercice** : nom, type de mesure (répétitions + poids, ou durée), groupe musculaire, image.
-- **Programme** : jours de la semaine, avec pour chaque jour les exercices prévus (séries, répétitions ou durée cible, charge).
-- **Séance** : date, jour de programme suivi.
-- **Série** : exercice, numéro, répétitions, poids, ou durée tenue.
+Une séance contient des **blocs** : un bloc est soit un exercice classique (séries × répétitions), soit un **circuit** (X exercices enchaînés pendant N tours).
 
-Base d'exercices prévue : **free-exercise-db** (github.com/yuhonas/free-exercise-db, licence Unlicense, environ 870 exercices en JSON avec 2 photos chacun, en anglais). Plan : JSON dans `Resources/Raw`, import dans SQLite au premier lancement, noms traduits en français, images téléchargées à la demande avec cache, et possibilité d'ajouter des exercices perso avec photo. Pas d'ExerciseDB/AscendAPI (stockage interdit par leurs conditions).
+- `Exercise` : nom, muscles, équipement, `MeasureType` (`RepsWeight` ou `Duration`), image, exercice perso ou non.
+- `ProgramDay` : jour de la semaine, nom de la séance (ou repos).
+- `Block` : `BlockType` (`Standard` ou `Circuit`), ordre ; pour un circuit : nombre de tours, repos entre exercices, repos entre tours.
+- `BlockExercise` : exercice, objectif (séries, répétitions, charge ou durée).
+- `Workout` : date, jour de programme, durée, calories, méthode de calcul des calories.
+- `ExerciseSet` : exercice, tour (pour un circuit), répétitions, poids ou durée tenue.
+- `WeightEntry` : historique du poids de l'utilisateur.
+
+Base d'exercices prévue : **free-exercise-db** (github.com/yuhonas/free-exercise-db, licence Unlicense, environ 870 exercices en JSON avec 2 photos chacun, en anglais). Plan : JSON dans `Resources/Raw`, import dans SQLite au premier lancement, noms traduits en français pour l'affichage, images téléchargées à la demande avec cache, et possibilité d'ajouter des exercices perso avec photo (`MediaPicker`). Pas d'ExerciseDB/AscendAPI (stockage interdit par leurs conditions).
+
+## Calories
+
+Deux méthodes, plus un mode **Automatique** (fréquence cardiaque si une montre est connectée, sinon MET) :
+- **MET** : kcal ≈ MET × poids (kg) × durée (h), calculé bloc par bloc avec un MET par type de bloc (valeurs du Compendium of Physical Activities 2024, par exemple 3,5 pour la musculation classique 8-15 répétitions, 6,0 pour la musculation intense, 5,0 à 7,5 pour les circuits selon l'intensité).
+- **Fréquence cardiaque** : formule de Keytel (pouls, poids, âge, sexe), pouls lu via **Health Connect** (code spécifique Android, permissions). Option pour enregistrer les séances dans Health Connect.
+- Toujours afficher une estimation arrondie (« ≈ 410 kcal ») et la méthode utilisée. Profil nécessaire : poids, âge, sexe.
 
 ## Feuille de route
 
-1. Accueil en MVVM (en cours)
-2. SQLite : service d'accès aux données, création des tables
-3. Bibliothèque d'exercices (import free-exercise-db)
-4. Écran séance du jour + saisie des séries (pré-remplir avec les valeurs de la dernière fois, minuteur de repos, chrono pour les exercices tenus)
-5. Programme de la semaine
-6. Historique et progression par exercice
+Le parcours complet (31 leçons, chacune liée à un écran du mockup) est dans le doc claude.ai « MuscuTrack – Parcours d'apprentissage » : https://claude.ai/artifact/WEpvUSpbhXWWZ2xG67Ymw4 . Résumé :
+
+- **A – Accueil** : 5 MVVM (fait) · 6 état des jours (`DayStatus`) · 7 date, stats et records en binding · 8 navigation Shell, 4 onglets, `MainPage` → `HomePage`
+- **B – Données** : 9 SQLite et modèle (blocs, circuits) · 10 `DataService` et injection de dépendances · 11 accueil branché sur la base
+- **C – Bibliothèque** : 12 import free-exercise-db · 13 `CollectionView`, recherche, filtres · 14 page détail, navigation avec paramètre, images en cache · 15 exercice perso avec photo
+- **D – Programme** : 16 programme de la semaine (`DataTemplateSelector`) · 17 configurer un bloc · 18 exercices d'un circuit (`CanReorderItems`)
+- **E – Séance** : 19 séance du jour · 20 saisie d'une série · 21 minuteur de repos (`IDispatcherTimer`, `Vibration`, `DeviceDisplay.KeepScreenOn`) · 22 exercice chronométré (`GraphicsView`) · 23 mode circuit (machine à états) · 24 fin de séance
+- **F – Historique et profil** : 25 historique et courbe · 26 profil (`Preferences`, `WeightEntry`) · 27 calories MET + tests xUnit · 28 calories par fréquence cardiaque (Health Connect)
+- **Finitions** : 29 icônes et états vides · 30 sauvegarde/export de la base · 31 APK signé
 
 ## Pièges déjà rencontrés
 
@@ -97,6 +111,10 @@ Base d'exercices prévue : **free-exercise-db** (github.com/yuhonas/free-exercis
 - Splash et icône : Nettoyer + Régénérer, et désinstaller l'app du téléphone (cache de l'icône Android).
 - `Platforms/Android/Resources/values/colors.xml` ne sert qu'au natif Android : les couleurs de l'app vont dans `Resources/Styles/Colors.xaml`.
 - Samsung : le « Bloqueur automatique » désactive le débogage USB.
+- **Versions NuGet** : `Microsoft.Maui.Controls` 11.x avec le workload MAUI 10 = échec de restauration, et alors **aucun** package n'est chargé (erreur trompeuse « `CommunityToolkit` introuvable »). Garder `$(MauiVersion)`.
+- Un `DataTemplate` n'accepte qu'**un seul élément racine** (sinon « DataTemplateContent est définie plusieurs fois ») : envelopper dans un layout.
+- Les `{StaticResource}` d'un `DataTemplate` ne sont résolus que quand le template sert : une clé manquante ne plante qu'une fois la liste remplie.
+- Plantage Android `JavaProxyThrowable` : la vraie erreur est dans l'**InnerException** (ou la fenêtre Sortie).
 
 ## Build
 

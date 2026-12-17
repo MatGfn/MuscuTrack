@@ -12,8 +12,8 @@
     <Color x:Key="SecondaryDarkText">#9880e5</Color>
     <Color x:Key="Tertiary">#2B0B98</Color>
 
-    <Color x:Key="Background">#101010</Color>
-    <Color x:Key="Cartes">#1A1C20</Color>
+    <Color x:Key="Background">#1a1919</Color>
+    <Color x:Key="CardBackground">#2b2d33</Color>
     <Color x:Key="ButtonSecondary">#26292E</Color>
     <Color x:Key="Text">#F2F2F2</Color>
     <Color x:Key="TextSecondary">#9BA0A8</Color>
