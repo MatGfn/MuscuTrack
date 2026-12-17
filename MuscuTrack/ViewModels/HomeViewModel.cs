@@ -11,9 +11,18 @@ namespace MuscuTrack.ViewModels
     {
         public ObservableCollection<WeekDay> Days { get; } = new();
 
+        public DateTime Today { get; } = DateTime.Today;
+
+        // Fake data until the SQLite database exists (lesson 9).
+        [ObservableProperty]
+        public partial string TodayTitle { get; set; } = "Pectoraux & triceps";
+
+        [ObservableProperty]
+        public partial string TodayDetails { get; set; } = "4 exercices · environ 55 min";
+
         public HomeViewModel()
         {
-            var today = DateTime.Today;
+            var today = Today;
             int offset = ((int)today.DayOfWeek + 6 ) % 7 ;
             var monday = today.AddDays(-offset);
             string letters = "LMMJVSD";

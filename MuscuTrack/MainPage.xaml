@@ -2,7 +2,9 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:MuscuTrack.Models"
-             x:Class="MuscuTrack.MainPage">
+             xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
+             x:Class="MuscuTrack.MainPage"
+             x:DataType="vm:HomeViewModel">
 
     <ScrollView>
         <VerticalStackLayout Padding="20,28" Spacing="20">
@@ -10,7 +12,7 @@
             <!-- En-tête : textes à gauche, bouton réglages à droite -->
             <Grid ColumnDefinitions="*, Auto">
                 <VerticalStackLayout Spacing="4">
-                    <Label Text="MERCREDI 18 NOVEMBRE" Style="{StaticResource Overline}" />
+                    <Label Text="{Binding Today, StringFormat='{0:dddd d MMMM}'}" TextTransform="Uppercase" Style="{StaticResource Overline}" />
                     <Label Text="Prêt pour la séance ?" Style="{StaticResource Title}" />
                 </VerticalStackLayout>
             </Grid>
@@ -18,8 +20,8 @@
             <Border Style="{StaticResource Card}" Stroke="{StaticResource Accent}" StrokeThickness="2">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="AUJOURD'HUI" Style="{StaticResource Overline}" TextColor="{StaticResource Accent}" />
-                    <Label Text="Pectoraux &amp; triceps" Style="{StaticResource Title}" FontSize="24" Margin="5,0,0,0"/>
-                    <Label Text="4 exercices · environ 55 min" Style="{StaticResource SecondaryText}" Margin="5,0,0,0"/>
+                    <Label Text="{Binding TodayTitle}" Style="{StaticResource Title}" FontSize="24" Margin="5,0,0,0"/>
+                    <Label Text="{Binding TodayDetails}" Style="{StaticResource SecondaryText}" Margin="5,0,0,0"/>
                     <Button Text="Démarrer la séance" Margin="0,12,0,0"/>
                 </VerticalStackLayout>
             </Border>

@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using System.Globalization;
+using Microsoft.Extensions.Logging;
 
 namespace MuscuTrack
 {
@@ -6,6 +7,13 @@ namespace MuscuTrack
     {
         public static MauiApp CreateMauiApp()
         {
+            // The app is French only: dates and numbers must not follow the phone language.
+            var french = new CultureInfo("fr-FR");
+            CultureInfo.DefaultThreadCurrentCulture = french;
+            CultureInfo.DefaultThreadCurrentUICulture = french;
+            CultureInfo.CurrentCulture = french;
+            CultureInfo.CurrentUICulture = french;
+
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()

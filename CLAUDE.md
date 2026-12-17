@@ -30,9 +30,11 @@ Fait (leçons 1 à 6) :
 
 - Leçon 6 terminée : `Models/DayStatus.cs` (`Done`, `Today`, `Planned`, `Rest`), propriété `WeekDay.Status` calculée par `HomeViewModel.GetStatus` (programme simulé : repos mercredi et dimanche, en attendant SQLite). Affichage par des `DataTrigger` (`Value="{x:Static models:DayStatus.X}"`) placés dans le `DataTemplate` (bindings compilés) : rond `Accent` avec coche « ✓ » (`Done`), contour `Accent` (`Today`), pointillés `TextSecondary` `StrokeDashArray="2,2"` (`Planned`), style `DayCircle` gris par défaut (`Rest`). Valeurs par défaut dans le style, jamais en dur sur le `Border` (une valeur locale bat un trigger).
 
-Prochaine étape, leçon 7 : date, stats et records en binding (l'en-tête « MERCREDI 18 NOVEMBRE » est encore en dur).
+- Leçon 7a terminée : `x:DataType="vm:HomeViewModel"` sur la `ContentPage` (bindings de la page compilés). En-tête : `DateTime Today` + `StringFormat='{0:dddd d MMMM}'` + `TextTransform="Uppercase"`. Carte « Aujourd'hui » : `TodayTitle` et `TodayDetails` en `[ObservableProperty] public partial string ... { get; set; }` (syntaxe C# 14, valeurs factices). Culture `fr-FR` imposée au début de `MauiProgram.CreateMauiApp()`.
 
-À faire plus tard : `x:DataType="vm:HomeViewModel"` sur la `ContentPage` (bindings de la page compilés), renommer `MainPage` en `HomePage` (leçon 8), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
+Prochaine étape, leçon 7b : stats et records de l'accueil (écran 1 du mockup).
+
+À faire plus tard : renommer `MainPage` en `HomePage` (leçon 8), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 
 ## Design
 
@@ -116,6 +118,7 @@ Le parcours complet (31 leçons, chacune liée à un écran du mockup) est dans 
 - **Versions NuGet** : `Microsoft.Maui.Controls` 11.x avec le workload MAUI 10 = échec de restauration, et alors **aucun** package n'est chargé (erreur trompeuse « `CommunityToolkit` introuvable »). Garder `$(MauiVersion)`.
 - Un `DataTemplate` n'accepte qu'**un seul élément racine** (sinon « DataTemplateContent est définie plusieurs fois ») : envelopper dans un layout.
 - Les `{StaticResource}` d'un `DataTemplate` ne sont résolus que quand le template sert : une clé manquante ne plante qu'une fois la liste remplie.
+- Le téléphone est réglé en **anglais** (`en-US`) : sans culture imposée, `StringFormat` affiche « THURSDAY 17 DECEMBER ». D'où `CultureInfo("fr-FR")` dans `MauiProgram.cs` (attention aux virgules décimales à la saisie).
 - Plantage Android `JavaProxyThrowable` : la vraie erreur est dans l'**InnerException** (ou la fenêtre Sortie).
 
 ## Build
