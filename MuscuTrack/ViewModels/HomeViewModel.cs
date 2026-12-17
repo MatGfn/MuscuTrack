@@ -48,7 +48,7 @@ namespace MuscuTrack.ViewModels
             var programDays = (await _dataService.GetProgramDaysAsync())
                 .ToDictionary(d => d.DayOfWeek);
 
-            var monday = StartOfWeek(Today);
+            var monday = DateHelper.StartOfWeek(Today);
             var workouts = await _dataService.GetWorkoutsBetweenAsync(monday, monday.AddDays(7));
 
             // The week row
@@ -99,16 +99,12 @@ namespace MuscuTrack.ViewModels
                 LatestRecords.Add(record);
         }
 
-        // Monday of the week containing date
-        private static DateTime StartOfWeek(DateTime date) =>
-            date.Date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
-
         // Consecutive weeks with at least one workout, going back in time.
         // The current week counts only if it already has a workout (it is not over yet).
         private int CountWeekStreak(List<Workout> workouts)
         {
-            var activeWeeks = workouts.Select(w => StartOfWeek(w.Date)).ToHashSet();
-            var week = StartOfWeek(Today);
+            var activeWeeks = workouts.Select(w => DateHelper.StartOfWeek(w.Date)).ToHashSet();
+            var week = DateHelper.StartOfWeek(Today);
             if (!activeWeeks.Contains(week))
                 week = week.AddDays(-7);
 

@@ -124,6 +124,35 @@
         <Setter Property="Padding" Value="8,4" />
     </Style>
 
+    <!-- Program screen: day column (short name + number) and rest rows -->
+    <Style TargetType="Label" x:Key="DayShortName">
+        <Setter Property="FontFamily" Value="InterSemiBold" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="DayNumber">
+        <Setter Property="FontFamily" Value="SpaceGroteskBold" />
+        <Setter Property="FontSize" Value="18" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="RestRow">
+        <Setter Property="BackgroundColor" Value="{StaticResource RestBackground}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Padding" Value="16,12" />
+    </Style>
+
+    <!-- "+ Ajouter ..." buttons: dashed outline -->
+    <Style TargetType="Border" x:Key="DashedButton">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Stroke" Value="{StaticResource Outline}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeDashArray" Value="4,3" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="HeightRequest" Value="52" />
+    </Style>
+
     <!-- Explicit style: replaces the implicit Button style, so every value is set again -->
     <Style TargetType="Button" x:Key="SecondaryButton">
         <Setter Property="BackgroundColor" Value="{StaticResource ButtonSecondary}" />

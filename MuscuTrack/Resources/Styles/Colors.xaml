@@ -18,6 +18,8 @@
     <Color x:Key="Text">#F2F2F2</Color>
     <Color x:Key="TextSecondary">#9BA0A8</Color>
     <Color x:Key="Accent">#C6F432</Color>
+    <Color x:Key="RestBackground">#232428</Color>
+    <Color x:Key="Outline">#3A3E45</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>

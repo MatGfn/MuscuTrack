@@ -34,6 +34,8 @@ namespace MuscuTrack
             // Transient: a new instance each time one is requested.
             builder.Services.AddTransient<HomeViewModel>();
             builder.Services.AddTransient<HomePage>();
+            builder.Services.AddTransient<ProgramViewModel>();
+            builder.Services.AddTransient<ProgramPage>();
             builder.Services.AddTransient<ExercisesViewModel>();
             builder.Services.AddTransient<ExercisesPage>();
             builder.Services.AddTransient<ExerciseDetailViewModel>();

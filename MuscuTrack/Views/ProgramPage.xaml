@@ -1,12 +1,98 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MuscuTrack.Views.ProgramPage">
+             xmlns:models="clr-namespace:MuscuTrack.Models"
+             xmlns:selectors="clr-namespace:MuscuTrack.Selectors"
+             xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
+             x:Class="MuscuTrack.Views.ProgramPage"
+             x:DataType="vm:ProgramViewModel">
 
-    <!-- Placeholder: the real screen comes in a later lesson -->
-    <VerticalStackLayout Padding="20,28" Spacing="8">
-        <Label Text="Programme" Style="{StaticResource Title}" />
-        <Label Text="Bientôt disponible" Style="{StaticResource SecondaryText}" />
-    </VerticalStackLayout>
+    <ContentPage.Resources>
+
+        <!-- Session day -->
+        <DataTemplate x:Key="SessionTemplate" x:DataType="models:ProgramDayItem">
+            <Border Style="{StaticResource Card}" Padding="16,14">
+                <Grid ColumnDefinitions="44, *, Auto" ColumnSpacing="14">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="{Binding ShortName}" Style="{StaticResource DayShortName}" />
+                        <Label Text="{Binding DayNumber}" Style="{StaticResource DayNumber}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="{Binding Name}" FontFamily="InterSemiBold" FontSize="16" />
+                        <Label Text="{Binding Details}" Style="{StaticResource SecondaryText}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <!-- Done this week: green check; otherwise a chevron -->
+                    <Border Grid.Column="2" WidthRequest="28" HeightRequest="28" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 14" BackgroundColor="{StaticResource Accent}"
+                            IsVisible="{Binding IsDone}" VerticalOptions="Center">
+                        <Path Data="M5 12l5 5L20 7" Stroke="{StaticResource Background}" StrokeThickness="3"
+                              StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                              WidthRequest="12" HeightRequest="12" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Path Grid.Column="2" Data="M9 18l6-6-6-6" Stroke="{StaticResource TextSecondary}" StrokeThickness="2"
+                          StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                          WidthRequest="8" HeightRequest="14" VerticalOptions="Center"
+                          IsVisible="{Binding ShowChevron}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Today's session: green outline -->
+        <DataTemplate x:Key="TodayTemplate" x:DataType="models:ProgramDayItem">
+            <Border Style="{StaticResource Card}" Padding="14,12" Stroke="{StaticResource Accent}" StrokeThickness="2">
+                <Grid ColumnDefinitions="46, *, Auto" ColumnSpacing="14">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="{Binding ShortName}" Style="{StaticResource DayShortName}" TextColor="{StaticResource Accent}" />
+                        <Label Text="{Binding DayNumber}" Style="{StaticResource DayNumber}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="{Binding Name}" FontFamily="InterSemiBold" FontSize="16" />
+                        <Label Text="{Binding Details}" Style="{StaticResource SecondaryText}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="Aujourd'hui" FontFamily="InterSemiBold" FontSize="12"
+                           TextColor="{StaticResource Accent}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Rest day: darker, single line -->
+        <DataTemplate x:Key="RestTemplate" x:DataType="models:ProgramDayItem">
+            <Border Style="{StaticResource RestRow}">
+                <Grid ColumnDefinitions="44, *" ColumnSpacing="14">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="{Binding ShortName}" Style="{StaticResource DayShortName}" />
+                        <Label Text="{Binding DayNumber}" Style="{StaticResource DayNumber}" TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="1" Text="Repos" FontSize="15" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- The selector receives the three templates -->
+        <selectors:ProgramDayTemplateSelector x:Key="DayTemplateSelector"
+                                              SessionTemplate="{StaticResource SessionTemplate}"
+                                              TodayTemplate="{StaticResource TodayTemplate}"
+                                              RestTemplate="{StaticResource RestTemplate}" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto, *" RowSpacing="18" Padding="20,28,20,0">
+
+        <VerticalStackLayout Spacing="4">
+            <Label Text="{Binding SessionsPerWeek, StringFormat='{0} SÉANCES PAR SEMAINE'}" Style="{StaticResource Overline}" />
+            <Label Text="Programme" Style="{StaticResource Title}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Days}"
+                        ItemTemplate="{StaticResource DayTemplateSelector}"
+                        SelectionMode="Single" SelectedItem="{Binding SelectedDay}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.Footer>
+                <Label Text="Touchez un jour pour modifier sa séance." Style="{StaticResource SecondaryText}"
+                       FontSize="13" HorizontalOptions="Center" Margin="0,14,0,20" />
+            </CollectionView.Footer>
+        </CollectionView>
+    </Grid>
 
 </ContentPage>
