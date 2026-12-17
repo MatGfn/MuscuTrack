@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:MuscuTrack.Controls"
+             xmlns:models="clr-namespace:MuscuTrack.Models"
+             xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
+             x:Class="MuscuTrack.Views.CircuitPage"
+             x:DataType="vm:CircuitViewModel"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto, *, Auto" RowSpacing="16" Padding="20,20,20,24">
+
+        <!-- Header: back, elapsed time or rest -->
+        <Grid ColumnDefinitions="Auto, *, Auto">
+            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                    BackgroundColor="{StaticResource CardBackground}" SemanticProperties.Description="Retour à la séance">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M15 18l-6-6 6-6" Stroke="{StaticResource Text}" StrokeThickness="2"
+                      StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                      WidthRequest="10" HeightRequest="16" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Pill}" VerticalOptions="Center" IsVisible="{Binding IsCounterVisible}">
+                <HorizontalStackLayout Spacing="8">
+                    <Path Data="M12 5a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 9v4l2 2M10 2h4" Stroke="{StaticResource Accent}"
+                          StrokeThickness="2.4" StrokeLineCap="Round" Aspect="Uniform"
+                          WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                    <Label Text="{Binding ElapsedText}" FontFamily="InterSemiBold" FontSize="14" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+            <controls:RestPill Grid.Column="2" VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="18">
+
+                <!-- Circuit name, round, one bar per round -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{Binding CircuitName}" Style="{StaticResource Overline}" />
+                    <Label FontFamily="SpaceGroteskBold" FontSize="32">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Tour " />
+                                <Span Text="{Binding Round}" TextColor="{StaticResource Accent}" />
+                                <Span Text="{Binding Rounds, StringFormat=' sur {0}'}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+                <controls:RoundBars Rounds="{Binding Rounds}" Value="{Binding RoundsValue}"
+                                    ProgressColor="{StaticResource Accent}" TrackColor="{StaticResource ButtonSecondary}" />
+
+                <!-- Current exercise, or rest. Accent outline while exercising -->
+                <Border Style="{StaticResource Card}" StrokeShape="RoundRectangle 20" Padding="18,22"
+                        Stroke="{StaticResource Accent}" StrokeThickness="2">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsRestPhase}" Value="True">
+                            <Setter Property="Stroke" Value="{StaticResource Outline}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding CardOverline}" Style="{StaticResource Overline}" TextColor="{StaticResource Accent}" HorizontalOptions="Center" />
+                        <Label Text="{Binding CardTitle}" FontFamily="SpaceGroteskBold" FontSize="26" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding BigValue}" FontFamily="SpaceGroteskBold" FontSize="88" HorizontalOptions="Center" />
+                        <Label Text="{Binding UnitText}" Style="{StaticResource SecondaryText}" FontSize="15" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- This round -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="CE TOUR" Style="{StaticResource Overline}" Margin="0,0,0,2" />
+                    <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Steps}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:CircuitStepItem">
+                                <Border Style="{StaticResource ListRow}" Padding="14,10">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsCurrent}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource ButtonSecondary}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Grid ColumnDefinitions="18, *, Auto" ColumnSpacing="12">
+                                        <Path Data="M5 12l5 5L20 7" Stroke="{StaticResource Accent}" StrokeThickness="3"
+                                              StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                                              WidthRequest="16" HeightRequest="12" VerticalOptions="Center" IsVisible="{Binding IsDone}" />
+                                        <Ellipse Fill="{StaticResource Accent}" WidthRequest="8" HeightRequest="8"
+                                                 HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding IsCurrent}" />
+                                        <Label Grid.Column="1" Text="{Binding Name}" FontSize="15" VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsCurrent}" Value="True">
+                                                    <Setter Property="FontFamily" Value="InterSemiBold" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <Label Grid.Column="2" Text="{Binding Target}" FontSize="15" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsCurrent}" Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource Text}" />
+                                                    <Setter Property="FontFamily" Value="InterSemiBold" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*, Auto">
+                    <Label Text="{Binding RestBetweenExercisesText}" Style="{StaticResource SecondaryText}" FontSize="13" />
+                    <Label Grid.Column="1" Text="{Binding RestBetweenRoundsText}" Style="{StaticResource SecondaryText}" FontSize="13" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Passer / Fait · suivant (Démarrer for a timed exercise, Passer le repos while resting) -->
+        <Grid Grid.Row="2" ColumnDefinitions="*, 2*" ColumnSpacing="12">
+            <Button Text="Passer" Command="{Binding SkipCommand}" IsVisible="{Binding IsSkipVisible}"
+                    Style="{StaticResource SecondaryButton}" MinimumHeightRequest="58" FontSize="16" />
+            <Button Grid.Column="1" Text="{Binding PrimaryText}" Command="{Binding PrimaryCommand}" FontSize="16">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsSkipVisible}" Value="False">
+                        <Setter Property="Grid.Column" Value="0" />
+                        <Setter Property="Grid.ColumnSpan" Value="2" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+    </Grid>
+
+</ContentPage>

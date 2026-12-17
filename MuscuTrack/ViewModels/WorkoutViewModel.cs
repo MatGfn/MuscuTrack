@@ -150,7 +150,7 @@ namespace MuscuTrack.ViewModels
             if (block is null)
                 return Task.CompletedTask;
             if (block.IsCircuit)
-                return Shell.Current.DisplayAlertAsync("Bientôt", "Le mode circuit arrive à la leçon 23.", "OK");
+                return Shell.Current.GoToAsync("circuit");
             return Shell.Current.GoToAsync(block.Exercises[0].Exercise.MeasureType == MeasureType.Duration ? "timedset" : "logset");
         }
 

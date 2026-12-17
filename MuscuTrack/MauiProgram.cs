@@ -47,6 +47,8 @@ namespace MuscuTrack
             builder.Services.AddTransient<SetEntryPage>();
             builder.Services.AddTransient<TimedSetViewModel>();
             builder.Services.AddTransient<TimedSetPage>();
+            builder.Services.AddTransient<CircuitViewModel>();
+            builder.Services.AddTransient<CircuitPage>();
             builder.Services.AddTransient<ExercisesViewModel>();
             builder.Services.AddTransient<ExercisesPage>();
             builder.Services.AddTransient<ExerciseDetailViewModel>();
