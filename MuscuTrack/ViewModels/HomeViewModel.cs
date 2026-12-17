@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MuscuTrack.Models;
 using MuscuTrack.Services;
 
@@ -43,6 +44,9 @@ namespace MuscuTrack.ViewModels
         public ObservableCollection<PersonalRecord> LatestRecords { get; } = new();
 
         // Called by HomePage.OnAppearing: reloads everything from the database.
+        [RelayCommand]
+        private Task StartWorkoutAsync() => Shell.Current.GoToAsync("workout");
+
         public async Task LoadAsync()
         {
             var programDays = (await _dataService.GetProgramDaysAsync())

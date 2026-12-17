@@ -22,7 +22,8 @@
                     <Label Text="AUJOURD'HUI" Style="{StaticResource Overline}" TextColor="{StaticResource Accent}" />
                     <Label Text="{Binding TodayTitle}" Style="{StaticResource Title}" FontSize="24" Margin="5,0,0,0"/>
                     <Label Text="{Binding TodayDetails}" Style="{StaticResource SecondaryText}" Margin="5,0,0,0"/>
-                    <Button Text="Démarrer la séance" Margin="0,12,0,0" IsVisible="{Binding HasSessionToday}"/>
+                    <Button Text="Démarrer la séance" Margin="0,12,0,0" IsVisible="{Binding HasSessionToday}"
+                            Command="{Binding StartWorkoutCommand}"/>
                 </VerticalStackLayout>
             </Border>
 

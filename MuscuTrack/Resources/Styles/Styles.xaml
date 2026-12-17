@@ -143,6 +143,33 @@
         <Setter Property="Padding" Value="16,12" />
     </Style>
 
+    <!-- Workout screen: block number in a circle (Upcoming by default; triggers do the rest) -->
+    <Style TargetType="Border" x:Key="StepCircle">
+        <Setter Property="WidthRequest" Value="36" />
+        <Setter Property="HeightRequest" Value="36" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+        <Setter Property="Stroke" Value="{StaticResource Outline}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="StepNumber">
+        <Setter Property="FontFamily" Value="SpaceGroteskBold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Rounded pill in a header ("13:20") -->
+    <Style TargetType="Border" x:Key="Pill">
+        <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 22" />
+        <Setter Property="Padding" Value="14,10" />
+    </Style>
+
     <!-- Segmented control option (block editor) -->
     <Style TargetType="Border" x:Key="SegmentOption">
         <Setter Property="BackgroundColor" Value="Transparent" />

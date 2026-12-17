@@ -31,6 +31,7 @@ namespace MuscuTrack
             // which receives its HomeViewModel in its constructor.
             // Singleton: one DataService (and one database connection) for the whole app.
             builder.Services.AddSingleton<DataService>();
+            builder.Services.AddSingleton<WorkoutSession>(); // the workout in progress, shared by its pages
             // Transient: a new instance each time one is requested.
             builder.Services.AddTransient<HomeViewModel>();
             builder.Services.AddTransient<HomePage>();
@@ -40,6 +41,8 @@ namespace MuscuTrack
             builder.Services.AddTransient<ProgramDayPage>();
             builder.Services.AddTransient<BlockViewModel>();
             builder.Services.AddTransient<BlockPage>();
+            builder.Services.AddTransient<WorkoutViewModel>();
+            builder.Services.AddTransient<WorkoutPage>();
             builder.Services.AddTransient<ExercisesViewModel>();
             builder.Services.AddTransient<ExercisesPage>();
             builder.Services.AddTransient<ExerciseDetailViewModel>();

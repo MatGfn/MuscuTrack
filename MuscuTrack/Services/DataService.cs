@@ -137,6 +137,18 @@ namespace MuscuTrack.Services
                 .ToListAsync();
         }
 
+        public async Task<List<ExerciseSet>> GetSetsAsync(int workoutId)
+        {
+            var db = await GetDatabaseAsync();
+            return await db.Table<ExerciseSet>().Where(s => s.WorkoutId == workoutId).ToListAsync();
+        }
+
+        public async Task UpdateWorkoutAsync(Workout workout)
+        {
+            var db = await GetDatabaseAsync();
+            await db.UpdateAsync(workout);
+        }
+
         public async Task<List<Exercise>> GetExercisesAsync()
         {
             var db = await GetDatabaseAsync();

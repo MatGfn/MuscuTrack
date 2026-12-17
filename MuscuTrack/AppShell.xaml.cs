@@ -11,6 +11,7 @@
             Routing.RegisterRoute("newexercise", typeof(Views.NewExercisePage));
             Routing.RegisterRoute("programday", typeof(Views.ProgramDayPage));
             Routing.RegisterRoute("block", typeof(Views.BlockPage));
+            Routing.RegisterRoute("workout", typeof(Views.WorkoutPage));
             Routing.RegisterRoute("pickexercise", typeof(Views.ExercisesPage)); // same page, "pick" mode
         }
     }
