@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:MuscuTrack.Controls"
+             xmlns:models="clr-namespace:MuscuTrack.Models"
+             xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
+             x:Class="MuscuTrack.Views.TimedSetPage"
+             x:DataType="vm:TimedSetViewModel"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto, *, Auto" RowSpacing="16" Padding="20,20,20,24">
+
+        <!-- Header: back, exercise counter or rest -->
+        <Grid ColumnDefinitions="Auto, *, Auto">
+            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                    BackgroundColor="{StaticResource CardBackground}" SemanticProperties.Description="Retour à la séance">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M15 18l-6-6 6-6" Stroke="{StaticResource Text}" StrokeThickness="2"
+                      StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                      WidthRequest="10" HeightRequest="16" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource Pill}" HorizontalOptions="Center" VerticalOptions="Center"
+                    IsVisible="{Binding IsCounterVisible}">
+                <Label Text="{Binding CounterText}" FontFamily="InterSemiBold" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+            </Border>
+            <controls:RestPill Grid.Column="1" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="22">
+
+                <!-- Exercise, set, target -->
+                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                    <Label Text="{Binding ExerciseName}" Style="{StaticResource Title}" HorizontalOptions="Center" />
+                    <Label Style="{StaticResource SecondaryText}" FontSize="15" HorizontalOptions="Center">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Série " />
+                                <Span Text="{Binding SetNumber}" TextColor="{StaticResource Accent}" FontFamily="InterSemiBold" />
+                                <Span Text="{Binding TotalSets, StringFormat=' sur {0}'}" />
+                                <Span Text="{Binding TargetSeconds, StringFormat=' · objectif {0} s'}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+
+                <!-- Ring drawn by a GraphicsView, time on top of it -->
+                <Grid WidthRequest="270" HeightRequest="270" HorizontalOptions="Center">
+                    <controls:ProgressRing Progress="{Binding Progress}" Thickness="16"
+                                           ProgressColor="{StaticResource Accent}"
+                                           TrackColor="{StaticResource ButtonSecondary}"
+                                           FillColor="{StaticResource CardBackground}" />
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label Text="{Binding ElapsedText}" FontFamily="SpaceGroteskBold" FontSize="72" HorizontalOptions="Center" />
+                        <Label Text="{Binding TargetText}" Style="{StaticResource SecondaryText}" FontSize="15" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- One tile per set: FlexLayout + Grow 1 = equal widths -->
+                <FlexLayout BindableLayout.ItemsSource="{Binding Tiles}" JustifyContent="SpaceBetween">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:SetTile">
+                            <Border Style="{StaticResource Card}" StrokeShape="RoundRectangle 14" Padding="8,12"
+                                    FlexLayout.Grow="1" FlexLayout.Basis="0" Margin="4,0">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsCurrent}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                        <Setter Property="StrokeThickness" Value="2" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Label}" Style="{StaticResource Overline}" FontSize="12" HorizontalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsCurrent}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource Accent}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Text="{Binding Value}" FontFamily="SpaceGroteskBold" FontSize="18" HorizontalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsPending}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+
+                <!-- Record -->
+                <Border Style="{StaticResource ListRow}" StrokeShape="RoundRectangle 14" Padding="16,14" IsVisible="{Binding HasRecord}">
+                    <HorizontalStackLayout Spacing="12">
+                        <Path Data="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"
+                              Stroke="{StaticResource Accent}" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round"
+                              Aspect="Uniform" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                        <Label FontSize="14" VerticalOptions="Center">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Ton record : " />
+                                    <Span Text="{Binding RecordText}" FontFamily="InterSemiBold" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </HorizontalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Pause / Démarrer, Terminer la série -->
+        <Grid Grid.Row="2" ColumnDefinitions="*, 2*" ColumnSpacing="12">
+            <Button Text="{Binding PauseText}" Command="{Binding TogglePauseCommand}" IsEnabled="{Binding CanPause}"
+                    Style="{StaticResource SecondaryButton}" MinimumHeightRequest="58" FontSize="16" />
+            <Button Grid.Column="1" Text="{Binding PrimaryText}" Command="{Binding PrimaryCommand}" FontSize="16" />
+        </Grid>
+    </Grid>
+
+</ContentPage>

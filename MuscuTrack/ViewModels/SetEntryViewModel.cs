@@ -6,15 +6,13 @@ using MuscuTrack.Services;
 namespace MuscuTrack.ViewModels
 {
     // Entry of the sets of the current standard block (reps + weight). Route "logset".
-    public partial class SetEntryViewModel : ObservableObject
+    public partial class SetEntryViewModel : SessionPageViewModel
     {
-        private readonly WorkoutSession _session;
         private readonly DataService _dataService;
         private SessionBlock? _block;
 
-        public SetEntryViewModel(WorkoutSession session, DataService dataService)
+        public SetEntryViewModel(WorkoutSession session, DataService dataService) : base(session)
         {
-            _session = session;
             _dataService = dataService;
         }
 
@@ -33,7 +31,7 @@ namespace MuscuTrack.ViewModels
 
         public async Task LoadAsync()
         {
-            _block = _session.CurrentBlock;
+            _block = Session.CurrentBlock;
             if (_block is null || _block.IsCircuit)
             {
                 await Shell.Current.GoToAsync("..");
@@ -46,7 +44,7 @@ namespace MuscuTrack.ViewModels
             HasWeight = exercise.Equipment != "body only" || target.TargetWeight is > 0;
 
             // Start from the target, or from the last set done today (same load as before)
-            var done = _session.SetsOf(_block);
+            var done = Session.SetsOf(_block);
             var last = done.LastOrDefault();
             Weight = last?.Weight ?? target.TargetWeight ?? 0;
             Reps = last?.Reps ?? target.TargetReps ?? 10;
@@ -54,7 +52,7 @@ namespace MuscuTrack.ViewModels
 
             // "dernière fois 10 × 57,5 kg": best set of the previous workout with this exercise
             var previous = (await _dataService.GetExerciseHistoryAsync(exercise.Id))
-                .FirstOrDefault(s => _session.Workout is null || s.Date != _session.Workout.Date);
+                .FirstOrDefault(s => Session.Workout is null || s.Date != Session.Workout.Date);
             var best = previous?.Sets.OrderByDescending(s => s.Weight ?? 0).ThenByDescending(s => s.Reps ?? 0).FirstOrDefault();
             LastTimeText = best is null ? "" : $" · dernière fois {Describe(best.Reps ?? 0, best.Weight)}";
         }
@@ -67,35 +65,6 @@ namespace MuscuTrack.ViewModels
         }
 
         public string ValidateText => $"Valider la série {SetNumber}";
-
-        // ---------- Rest timer (owned by the session, displayed here) ----------
-
-        [ObservableProperty] public partial string RestText { get; set; } = "";
-        [ObservableProperty] public partial bool IsRestVisible { get; set; }
-        [ObservableProperty] public partial bool IsRestOver { get; set; }
-
-        public void Attach()
-        {
-            _session.Tick += OnSessionTick;
-            UpdateRest();
-        }
-
-        // Unsubscribe: otherwise the singleton keeps this ViewModel (and its page) alive
-        public void Detach() => _session.Tick -= OnSessionTick;
-
-        private void OnSessionTick(object? sender, EventArgs e) => UpdateRest();
-
-        private void UpdateRest()
-        {
-            IsRestOver = _session.RestOver;
-            IsRestVisible = _session.IsResting || _session.RestOver;
-            int s = _session.RestRemainingSeconds;
-            RestText = _session.IsResting ? $"Repos {s / 60}:{s % 60:00}" : "Repos terminé";
-        }
-
-        // Tap on the rest pill: skip the rest
-        [RelayCommand]
-        private void SkipRest() => _session.SkipRest();
 
         private static string Describe(int reps, double? weight) =>
             weight is > 0 ? $"{reps} × {TargetFormatter.Weight(weight.Value)}" : $"{reps} reps";
@@ -111,28 +80,25 @@ namespace MuscuTrack.ViewModels
             if (_block is null)
                 return;
 
-            await _session.AddSetAsync(new ExerciseSet
+            await Session.AddSetAsync(new ExerciseSet
             {
                 ExerciseId = _block.Exercises[0].Exercise.Id,
-                SetNumber = _session.DoneSets(_block) + 1,
+                SetNumber = Session.DoneSets(_block) + 1,
                 Reps = (int)Reps,
                 Weight = HasWeight && Weight > 0 ? Weight : null
             });
 
             // Rest between sets (also before the next exercise when the block is finished)
-            _session.StartRest(_block.Exercises[0].Target.RestBetweenSetsSeconds);
+            Session.StartRest(_block.Exercises[0].Target.RestBetweenSetsSeconds);
 
-            if (_session.IsDone(_block))
+            if (Session.IsDone(_block))
                 await Shell.Current.GoToAsync(".."); // block finished: back to the session
             else
-                Refresh(_session.SetsOf(_block));
+                Refresh(Session.SetsOf(_block));
         }
 
         [RelayCommand]
         private Task OpenExerciseAsync() =>
             _block is null ? Task.CompletedTask : Shell.Current.GoToAsync($"exercise?id={_block.Exercises[0].Exercise.Id}");
-
-        [RelayCommand]
-        private Task GoBackAsync() => Shell.Current.GoToAsync("..");
     }
 }

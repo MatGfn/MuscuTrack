@@ -13,6 +13,7 @@
             Routing.RegisterRoute("block", typeof(Views.BlockPage));
             Routing.RegisterRoute("workout", typeof(Views.WorkoutPage));
             Routing.RegisterRoute("logset", typeof(Views.SetEntryPage));
+            Routing.RegisterRoute("timedset", typeof(Views.TimedSetPage));
             Routing.RegisterRoute("pickexercise", typeof(Views.ExercisesPage)); // same page, "pick" mode
         }
     }

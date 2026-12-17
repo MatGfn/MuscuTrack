@@ -110,27 +110,18 @@ namespace MuscuTrack.Services
             var day = await _dataService.GetProgramDayAsync(today.DayOfWeek);
             if (IsActive && Day!.Id == day.Id && StartedAt.Date == today)
             {
+                // Already running: reload the blocks only (the program may have been edited)
+                await LoadBlocksAsync(day);
                 StartTimer();
-                return; // already running
+                return;
             }
 
             Day = day;
-            Blocks.Clear();
+            _focused = null;
             Sets.Clear();
             Workout = null;
             StartedAt = DateTime.Now;
-
-            var blocks = await _dataService.GetBlocksAsync(day.Id);
-            var items = await _dataService.GetBlockExercisesAsync(blocks.Select(b => b.Id));
-            var exercises = (await _dataService.GetExercisesAsync()).ToDictionary(e => e.Id);
-            foreach (var block in blocks)
-            {
-                var blockExercises = items.Where(be => be.BlockId == block.Id && exercises.ContainsKey(be.ExerciseId))
-                    .Select(be => new SessionExercise(be, exercises[be.ExerciseId]))
-                    .ToList();
-                if (blockExercises.Count > 0)
-                    Blocks.Add(new SessionBlock { Block = block, Exercises = blockExercises });
-            }
+            await LoadBlocksAsync(day);
 
             // Resume a session already started today (app closed in the middle)
             var existing = (await _dataService.GetWorkoutsBetweenAsync(today, today.AddDays(1)))
@@ -143,6 +134,24 @@ namespace MuscuTrack.Services
             }
 
             StartTimer();
+        }
+
+        private async Task LoadBlocksAsync(ProgramDay day)
+        {
+            int? focusedId = _focused?.Block.Id;
+            Blocks.Clear();
+            var blocks = await _dataService.GetBlocksAsync(day.Id);
+            var items = await _dataService.GetBlockExercisesAsync(blocks.Select(b => b.Id));
+            var exercises = (await _dataService.GetExercisesAsync()).ToDictionary(e => e.Id);
+            foreach (var block in blocks)
+            {
+                var blockExercises = items.Where(be => be.BlockId == block.Id && exercises.ContainsKey(be.ExerciseId))
+                    .Select(be => new SessionExercise(be, exercises[be.ExerciseId]))
+                    .ToList();
+                if (blockExercises.Count > 0)
+                    Blocks.Add(new SessionBlock { Block = block, Exercises = blockExercises });
+            }
+            _focused = Blocks.FirstOrDefault(b => b.Block.Id == focusedId);
         }
 
         // Sets of this block already done. A set has no BlockId: it is matched
@@ -159,7 +168,15 @@ namespace MuscuTrack.Services
 
         public bool IsDone(SessionBlock block) => DoneSets(block) >= TotalSets(block);
 
-        public SessionBlock? CurrentBlock => Blocks.FirstOrDefault(b => !IsDone(b));
+        // The block being done: the one chosen in the list (Focus), or else the first not done.
+        public SessionBlock? CurrentBlock => _focused is not null && !IsDone(_focused)
+            ? _focused
+            : Blocks.FirstOrDefault(b => !IsDone(b));
+
+        private SessionBlock? _focused;
+
+        // Do the blocks in another order (machine taken...)
+        public void Focus(SessionBlock block) => _focused = block;
 
         // Sets of a block in the order they were done
         public List<ExerciseSet> SetsOf(SessionBlock block)
@@ -198,6 +215,7 @@ namespace MuscuTrack.Services
                 await _dataService.UpdateWorkoutAsync(Workout);
             }
             StopTimer();
+            _focused = null;
             Day = null;
             Blocks.Clear();
             Sets.Clear();

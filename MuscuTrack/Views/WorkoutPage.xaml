@@ -49,7 +49,8 @@
         </VerticalStackLayout>
 
         <!-- Blocks -->
-        <CollectionView Grid.Row="3" ItemsSource="{Binding Blocks}">
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Blocks}"
+                        SelectionMode="Single" SelectedItem="{Binding SelectedBlock}">
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
             </CollectionView.ItemsLayout>

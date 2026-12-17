@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:MuscuTrack.Controls"
              xmlns:models="clr-namespace:MuscuTrack.Models"
              xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
              x:Class="MuscuTrack.Views.SetEntryPage"
@@ -20,40 +21,7 @@
                       StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
                       WidthRequest="10" HeightRequest="16" HorizontalOptions="Center" VerticalOptions="Center" />
             </Border>
-            <Border Grid.Column="1" Style="{StaticResource Pill}" HorizontalOptions="Center" VerticalOptions="Center"
-                    IsVisible="{Binding IsRestVisible}" SemanticProperties.Description="Passer le repos">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding SkipRestCommand}" />
-                </Border.GestureRecognizers>
-                <!-- Rest over: green pill -->
-                <Border.Triggers>
-                    <DataTrigger TargetType="Border" Binding="{Binding IsRestOver}" Value="True">
-                        <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
-                    </DataTrigger>
-                </Border.Triggers>
-                <HorizontalStackLayout Spacing="8">
-                    <!-- No local Stroke (a local value beats a trigger): both colors come from triggers -->
-                    <Path Data="M12 5a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 9v4l2 2M10 2h4"
-                          StrokeThickness="2.4" StrokeLineCap="Round" Aspect="Uniform"
-                          WidthRequest="16" HeightRequest="16" VerticalOptions="Center">
-                        <Path.Triggers>
-                            <DataTrigger TargetType="Path" Binding="{Binding IsRestOver}" Value="False">
-                                <Setter Property="Stroke" Value="{StaticResource Accent}" />
-                            </DataTrigger>
-                            <DataTrigger TargetType="Path" Binding="{Binding IsRestOver}" Value="True">
-                                <Setter Property="Stroke" Value="{StaticResource Background}" />
-                            </DataTrigger>
-                        </Path.Triggers>
-                    </Path>
-                    <Label Text="{Binding RestText}" FontFamily="InterSemiBold" FontSize="14" VerticalOptions="Center">
-                        <Label.Triggers>
-                            <DataTrigger TargetType="Label" Binding="{Binding IsRestOver}" Value="True">
-                                <Setter Property="TextColor" Value="{StaticResource Background}" />
-                            </DataTrigger>
-                        </Label.Triggers>
-                    </Label>
-                </HorizontalStackLayout>
-            </Border>
+            <controls:RestPill Grid.Column="1" HorizontalOptions="Center" VerticalOptions="Center" />
             <Border Grid.Column="2" WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
                     BackgroundColor="{StaticResource CardBackground}" SemanticProperties.Description="Fiche de l'exercice">
                 <Border.GestureRecognizers>

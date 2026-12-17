@@ -47,6 +47,22 @@ namespace MuscuTrack.ViewModels
         [NotifyCanExecuteChangedFor(nameof(ContinueCommand))]
         public partial string ContinueText { get; set; } = "";
 
+        // Tap on a block: do it now (any order)
+        [ObservableProperty] public partial WorkoutBlockItem? SelectedBlock { get; set; }
+
+        async partial void OnSelectedBlockChanged(WorkoutBlockItem? value)
+        {
+            if (value is null)
+                return;
+
+            SelectedBlock = null;
+            if (value.IsDone)
+                return;
+
+            _session.Focus(_session.Blocks[value.Number - 1]);
+            await ContinueAsync();
+        }
+
         public async Task LoadAsync()
         {
             await _session.StartAsync();
@@ -133,9 +149,9 @@ namespace MuscuTrack.ViewModels
             var block = _session.CurrentBlock;
             if (block is null)
                 return Task.CompletedTask;
-            if (block.IsCircuit || block.Exercises[0].Exercise.MeasureType == MeasureType.Duration)
-                return Shell.Current.DisplayAlertAsync("Bientôt", "Chrono et circuit arrivent aux leçons 22 et 23.", "OK");
-            return Shell.Current.GoToAsync("logset");
+            if (block.IsCircuit)
+                return Shell.Current.DisplayAlertAsync("Bientôt", "Le mode circuit arrive à la leçon 23.", "OK");
+            return Shell.Current.GoToAsync(block.Exercises[0].Exercise.MeasureType == MeasureType.Duration ? "timedset" : "logset");
         }
 
         [RelayCommand]
