@@ -80,7 +80,9 @@ Fait (leçons 1 à 6) :
 
 - Leçon 30 terminée : section « SAUVEGARDE » du profil. Export : `DataService.ExportAsync` fait `VACUUM INTO ?` (copie cohérente même base ouverte) vers `FileSystem.CacheDirectory/muscutrack-AAAA-MM-JJ-HHmm.db3`, puis `Share.Default.RequestAsync(new ShareFileRequest { File = new ShareFile(path) })` (feuille de partage : Drive, e-mail…). Restauration : `FilePicker.Default.PickAsync`, confirmation, `DataService.RestoreAsync` : copie dans le cache, vérification (en-tête « SQLite format 3 », tables `Workout`/`ExerciseSet`/`ProgramDay`, sinon `InvalidDataException` affichée), `CloseAsync` de la connexion, remplacement du fichier (+ suppression `-wal`/`-shm`/`-journal`), `_initTask = null` (réouverture paresseuse), puis `GoToAsync("//home")`. Le profil (`Preferences`) n'est pas dans la sauvegarde. Vérifié sur le téléphone : export identique à la base, restauration de cette copie (données inchangées).
 
-Prochaine étape, leçon 31 : APK signé.
+- Leçon 31 terminée : configuration Release Android dans le `.csproj` : `AndroidPackageFormat` `apk` (l'`.aab` par défaut est pour le Play Store) ; signature par ta propre clé seulement si `-p:MuscuKeystore=<chemin>` est passé (`AndroidKeyStore`, alias `muscutrack`, mots de passe `env:MUSCUTRACK_KEYSTORE_PASS`, jamais dans le dépôt) ; sans ce paramètre, Release est signé avec la clé de debug. `.gitignore` : `*.keystore`, `*.jks`. Build Release vérifié sur le téléphone (installé par-dessus l'app de debug, même clé : données conservées ; accueil, historique, détail d'exercice, programme OK). Non vérifié en Release : premier lancement (import JSON, générateur de source donc compatible trimming). Le keystore n'a **pas** été créé (identifiants de Mathieu).
+
+Parcours des 31 leçons terminé.
 
 À faire plus tard : boîtes de dialogue Android (`DisplayAlertAsync`, `DisplayPromptAsync`, `Picker`, écran Health Connect) blanches, à passer en thème sombre ; la ligne du jour dans l'onglet Programme ne montre pas la coche quand la séance du jour est faite ; enregistrer les séances dans Health Connect.
 
@@ -184,3 +186,7 @@ Le parcours complet (31 leçons, chacune liée à un écran du mockup) est dans 
 - Visual Studio (Windows) : F5 sur le téléphone en USB ou sur « Windows Machine ».
 - En ligne de commande : `dotnet build -f net10.0-android`.
 - Tests : `dotnet test` dans `MuscuTrack.Tests`.
+- APK signé (leçon 31) :
+  1. Créer la clé **une fois**, hors du dépôt, et la sauvegarder (sans elle, plus de mise à jour possible) : `& "C:\Program Files\Android\openjdk\jdk-21.0.13.1\bin\keytool.exe" -genkeypair -v -keystore C:\Keys\muscutrack.keystore -alias muscutrack -keyalg RSA -keysize 2048 -validity 10000`.
+  2. `$env:MUSCUTRACK_KEYSTORE_PASS = "..."` puis, dans `MuscuTrack/` : `dotnet publish -f net10.0-android -c Release -p:MuscuKeystore=C:\Keys\muscutrack.keystore`. APK : `bin/Release/net10.0-android/publish/com.companyname.muscutrack-Signed.apk`.
+  3. Une app signée par une autre clé ne s'installe pas **par-dessus** l'app de debug : exporter la base (profil → Exporter), désinstaller, installer l'APK, restaurer. L'`ApplicationId` est encore `com.companyname.muscutrack` : le changer crée une autre app (à décider avant la première installation signée).

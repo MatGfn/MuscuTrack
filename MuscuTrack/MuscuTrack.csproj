@@ -72,6 +72,23 @@
 		<PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
 	</ItemGroup>
 
+	<!-- Android Release: an .apk to install directly (the default .aab is for the Play Store) -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' and $(TargetFramework.Contains('-android'))">
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+	</PropertyGroup>
+
+	<!-- Signing with your own key, only when the keystore path is given:
+	       dotnet publish -f net10.0-android -c Release -p:MuscuKeystore=C:\Keys\muscutrack.keystore
+	     The password is read from the MUSCUTRACK_KEYSTORE_PASS environment variable ("env:"),
+	     never written here. Without MuscuKeystore, Release is signed with the debug key. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(MuscuKeystore)' != ''">
+		<AndroidKeyStore>true</AndroidKeyStore>
+		<AndroidSigningKeyStore>$(MuscuKeystore)</AndroidSigningKeyStore>
+		<AndroidSigningKeyAlias>muscutrack</AndroidSigningKeyAlias>
+		<AndroidSigningStorePass>env:MUSCUTRACK_KEYSTORE_PASS</AndroidSigningStorePass>
+		<AndroidSigningKeyPass>env:MUSCUTRACK_KEYSTORE_PASS</AndroidSigningKeyPass>
+	</PropertyGroup>
+
 	<!-- Health Connect (heart rate from a watch, Android only) -->
 	<ItemGroup Condition="$(TargetFramework.Contains('-android'))">
 		<PackageReference Include="Xamarin.AndroidX.Health.Connect.ConnectClient" Version="1.1.0-alpha07" />
