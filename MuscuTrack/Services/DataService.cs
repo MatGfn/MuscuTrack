@@ -50,6 +50,84 @@ namespace MuscuTrack.Services
             return await db.Table<ProgramDay>().ToListAsync();
         }
 
+        // The program row of a day of the week, created (as a rest day) if missing.
+        public async Task<ProgramDay> GetProgramDayAsync(DayOfWeek dayOfWeek)
+        {
+            var db = await GetDatabaseAsync();
+            var day = await db.Table<ProgramDay>().Where(d => d.DayOfWeek == dayOfWeek).FirstOrDefaultAsync();
+            if (day is null)
+            {
+                day = new ProgramDay { DayOfWeek = dayOfWeek };
+                await db.InsertAsync(day);
+            }
+            return day;
+        }
+
+        public async Task UpdateProgramDayAsync(ProgramDay day)
+        {
+            var db = await GetDatabaseAsync();
+            await db.UpdateAsync(day);
+        }
+
+        public async Task<List<Block>> GetBlocksAsync(int programDayId)
+        {
+            var db = await GetDatabaseAsync();
+            return await db.Table<Block>().Where(b => b.ProgramDayId == programDayId).OrderBy(b => b.Position).ToListAsync();
+        }
+
+        public async Task<Block?> GetBlockAsync(int id)
+        {
+            var db = await GetDatabaseAsync();
+            return await db.Table<Block>().Where(b => b.Id == id).FirstOrDefaultAsync();
+        }
+
+        public async Task<List<BlockExercise>> GetBlockExercisesAsync(IEnumerable<int> blockIds)
+        {
+            var db = await GetDatabaseAsync();
+            var ids = blockIds.ToList();
+            return await db.Table<BlockExercise>().Where(be => ids.Contains(be.BlockId)).OrderBy(be => be.Position).ToListAsync();
+        }
+
+        // Inserts or updates a block and replaces its exercises, all or nothing (transaction).
+        public async Task SaveBlockAsync(Block block, IList<BlockExercise> items)
+        {
+            var db = await GetDatabaseAsync();
+            if (block.Id == 0)
+            {
+                var last = await db.Table<Block>().Where(b => b.ProgramDayId == block.ProgramDayId)
+                    .OrderByDescending(b => b.Position).FirstOrDefaultAsync();
+                block.Position = (last?.Position ?? -1) + 1; // added at the end of the session
+            }
+
+            // RunInTransactionAsync gives a synchronous connection: no await inside.
+            await db.RunInTransactionAsync(conn =>
+            {
+                if (block.Id == 0)
+                    conn.Insert(block);
+                else
+                    conn.Update(block);
+
+                conn.Execute("DELETE FROM BlockExercise WHERE BlockId = ?", block.Id);
+                for (int i = 0; i < items.Count; i++)
+                {
+                    items[i].Id = 0;
+                    items[i].BlockId = block.Id;
+                    items[i].Position = i;
+                    conn.Insert(items[i]);
+                }
+            });
+        }
+
+        public async Task DeleteBlockAsync(int blockId)
+        {
+            var db = await GetDatabaseAsync();
+            await db.RunInTransactionAsync(conn =>
+            {
+                conn.Execute("DELETE FROM BlockExercise WHERE BlockId = ?", blockId);
+                conn.Delete<Block>(blockId);
+            });
+        }
+
         // Workouts with from <= Date < to
         public async Task<List<Workout>> GetWorkoutsBetweenAsync(DateTime from, DateTime to)
         {

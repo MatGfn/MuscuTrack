@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:MuscuTrack.Controls"
+             xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
+             x:Class="MuscuTrack.Views.BlockPage"
+             x:DataType="vm:BlockViewModel"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto, *, Auto" Padding="20,20,20,20" RowSpacing="16">
+
+        <!-- Header -->
+        <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="14">
+            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                    BackgroundColor="{StaticResource CardBackground}" SemanticProperties.Description="Retour">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M15 18l-6-6 6-6" Stroke="{StaticResource Text}" StrokeThickness="2"
+                      StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                      WidthRequest="10" HeightRequest="16" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                <Label Text="{Binding Heading}" Style="{StaticResource Overline}" />
+                <Label Text="Exercice classique" Style="{StaticResource Title}" FontSize="24" />
+            </VerticalStackLayout>
+            <!-- Delete (existing block only) -->
+            <Border Grid.Column="2" WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                    BackgroundColor="{StaticResource CardBackground}" IsVisible="{Binding IsExisting}"
+                    SemanticProperties.Description="Supprimer le bloc">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding DeleteCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" Stroke="{StaticResource TextSecondary}"
+                      StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                      WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="12">
+
+                <!-- Exercise: tap to choose it in the library -->
+                <Label Text="EXERCICE" Style="{StaticResource Overline}" />
+                <Border Style="{StaticResource Card}" Padding="16,14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ChooseExerciseCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding ExerciseName, TargetNullValue='Choisir un exercice'}"
+                                   FontFamily="InterSemiBold" FontSize="16" />
+                            <Label Text="{Binding ExerciseDetails}" Style="{StaticResource SecondaryText}" FontSize="13" />
+                        </VerticalStackLayout>
+                        <Path Grid.Column="1" Data="M9 18l6-6-6-6" Stroke="{StaticResource TextSecondary}" StrokeThickness="2"
+                              StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                              WidthRequest="8" HeightRequest="14" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Targets: the same control, configured differently -->
+                <Label Text="OBJECTIF" Style="{StaticResource Overline}" Margin="0,8,0,0" />
+                <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto" ColumnSpacing="10" RowSpacing="10">
+                    <controls:NumberStepper Title="Séries" Value="{Binding Sets}" Minimum="1" Maximum="20" />
+
+                    <!-- Reps or duration, depending on the exercise -->
+                    <controls:NumberStepper Grid.Column="1" Title="Répétitions" Value="{Binding Reps}"
+                                            Minimum="1" Maximum="100" IsVisible="{Binding IsReps}" />
+                    <controls:NumberStepper Grid.Column="1" Title="Durée" Value="{Binding DurationSeconds}"
+                                            Step="5" Minimum="5" Maximum="600" IsDuration="True" IsVisible="{Binding IsDuration}" />
+
+                    <controls:NumberStepper Grid.Row="1" Title="Repos entre séries"
+                                            Value="{Binding RestSeconds}" Step="15" Maximum="600" IsDuration="True" />
+                    <controls:NumberStepper Grid.Row="1" Grid.Column="1" Title="Charge (kg)" Value="{Binding Weight}" Step="2.5"
+                                            Maximum="500" IsVisible="{Binding IsReps}" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button Grid.Row="2" Text="Enregistrer" Command="{Binding SaveCommand}" />
+    </Grid>
+
+</ContentPage>

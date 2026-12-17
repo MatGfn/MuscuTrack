@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Reusable "− value +" field. Its bindable properties are set by the page that uses it. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:MuscuTrack.Controls"
+             x:Class="MuscuTrack.Controls.NumberStepper">
+
+    <!-- BindingContext = the control itself (set in the constructor) -->
+    <Border x:Name="Root" x:DataType="controls:NumberStepper" Style="{StaticResource Card}" Padding="12">
+        <VerticalStackLayout Spacing="8">
+            <Label Text="{Binding Title}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+            <Grid ColumnDefinitions="40, *, 40" ColumnSpacing="4">
+                <Border Style="{StaticResource StepperButton}"
+                        SemanticProperties.Description="Moins">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnMinusTapped" />
+                    </Border.GestureRecognizers>
+                    <Label Text="−" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Grid.Column="1" Text="{Binding DisplayText}" FontFamily="SpaceGroteskBold" FontSize="20"
+                       LineBreakMode="NoWrap" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                <Border Grid.Column="2" Style="{StaticResource StepperButton}"
+                        SemanticProperties.Description="Plus">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnPlusTapped" />
+                    </Border.GestureRecognizers>
+                    <Label Text="+" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

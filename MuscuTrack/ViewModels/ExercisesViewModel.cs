@@ -7,7 +7,9 @@ using MuscuTrack.Services;
 
 namespace MuscuTrack.ViewModels
 {
-    public partial class ExercisesViewModel : ObservableObject
+    // Two modes: the library tab (browse), and "pickexercise?mode=pick" opened
+    // by the block editor, which returns the tapped exercise to the previous page.
+    public partial class ExercisesViewModel : ObservableObject, IQueryAttributable
     {
         private readonly DataService _dataService;
         private List<ExerciseListItem> _allExercises = [];
@@ -40,6 +42,24 @@ namespace MuscuTrack.ViewModels
         [ObservableProperty]
         public partial MuscleFilter? SelectedFilter { get; set; }
 
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsBrowseMode))]
+        public partial bool IsPickMode { get; set; }
+
+        public bool IsBrowseMode => !IsPickMode;
+
+        [ObservableProperty]
+        public partial string PageTitle { get; set; } = "Exercices";
+
+        public void ApplyQueryAttributes(IDictionary<string, object> query)
+        {
+            if (query.TryGetValue("mode", out var mode) && mode?.ToString() == "pick")
+            {
+                IsPickMode = true;
+                PageTitle = "Choisir";
+            }
+        }
+
         // Tapped row (CollectionView SelectedItem)
         [ObservableProperty]
         public partial ExerciseListItem? SelectedExercise { get; set; }
@@ -50,8 +70,21 @@ namespace MuscuTrack.ViewModels
                 return;
 
             SelectedExercise = null; // so the same row can be tapped again later
+
+            if (IsPickMode)
+            {
+                // ".." = back to the previous page, which receives the parameter in
+                // its ApplyQueryAttributes. ShellNavigationQueryParameters keep the int
+                // type and are applied once only.
+                await Shell.Current.GoToAsync("..", new ShellNavigationQueryParameters { ["exerciseId"] = value.Id });
+                return;
+            }
+
             await Shell.Current.GoToAsync($"exercise?id={value.Id}");
         }
+
+        [RelayCommand]
+        private Task CancelPickAsync() => Shell.Current.GoToAsync("..");
 
         [RelayCommand]
         private Task AddExerciseAsync() => Shell.Current.GoToAsync("newexercise");

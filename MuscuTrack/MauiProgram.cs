@@ -36,6 +36,10 @@ namespace MuscuTrack
             builder.Services.AddTransient<HomePage>();
             builder.Services.AddTransient<ProgramViewModel>();
             builder.Services.AddTransient<ProgramPage>();
+            builder.Services.AddTransient<ProgramDayViewModel>();
+            builder.Services.AddTransient<ProgramDayPage>();
+            builder.Services.AddTransient<BlockViewModel>();
+            builder.Services.AddTransient<BlockPage>();
             builder.Services.AddTransient<ExercisesViewModel>();
             builder.Services.AddTransient<ExercisesPage>();
             builder.Services.AddTransient<ExerciseDetailViewModel>();

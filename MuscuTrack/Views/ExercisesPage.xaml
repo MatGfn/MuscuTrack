@@ -4,7 +4,8 @@
              xmlns:models="clr-namespace:MuscuTrack.Models"
              xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
              x:Class="MuscuTrack.Views.ExercisesPage"
-             x:DataType="vm:ExercisesViewModel">
+             x:DataType="vm:ExercisesViewModel"
+             Shell.TabBarIsVisible="{Binding IsBrowseMode}">
 
     <!-- Header, search and filters stay on top; only the list scrolls (row 3 = *) -->
     <Grid RowDefinitions="Auto, Auto, Auto, *" RowSpacing="16" Padding="20,28,20,0">
@@ -13,16 +14,27 @@
         <Grid ColumnDefinitions="*, Auto">
             <VerticalStackLayout Spacing="4">
                 <Label Text="{Binding Exercises.Count, StringFormat='{0} EXERCICES'}" Style="{StaticResource Overline}" />
-                <Label Text="Exercices" Style="{StaticResource Title}" />
+                <Label Text="{Binding PageTitle}" Style="{StaticResource Title}" />
             </VerticalStackLayout>
             <Border Grid.Column="1" WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
                     BackgroundColor="{StaticResource Accent}" VerticalOptions="End"
-                    SemanticProperties.Description="Créer un exercice">
+                    IsVisible="{Binding IsBrowseMode}" SemanticProperties.Description="Créer un exercice">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding AddExerciseCommand}" />
                 </Border.GestureRecognizers>
                 <Path Data="M12 5v14M5 12h14" Stroke="{StaticResource Background}" StrokeThickness="2.6"
                       StrokeLineCap="Round" Aspect="Uniform" WidthRequest="18" HeightRequest="18"
+                      HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <!-- Pick mode: cancel instead of "+" -->
+            <Border Grid.Column="1" WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                    BackgroundColor="{StaticResource CardBackground}" VerticalOptions="End"
+                    IsVisible="{Binding IsPickMode}" SemanticProperties.Description="Annuler">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CancelPickCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M6 6l12 12M18 6L6 18" Stroke="{StaticResource Text}" StrokeThickness="2.2"
+                      StrokeLineCap="Round" Aspect="Uniform" WidthRequest="14" HeightRequest="14"
                       HorizontalOptions="Center" VerticalOptions="Center" />
             </Border>
         </Grid>

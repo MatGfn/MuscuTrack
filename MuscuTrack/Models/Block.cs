@@ -1,4 +1,4 @@
-using SQLite;
+﻿using SQLite;
 
 namespace MuscuTrack.Models
 {
@@ -23,6 +23,7 @@ namespace MuscuTrack.Models
         public BlockType BlockType { get; set; }
 
         // Circuit only
+        public string? Name { get; set; } // e.g. "Circuit finisher"
         public int Rounds { get; set; } = 1;
         public int RestBetweenExercisesSeconds { get; set; }
         public int RestBetweenRoundsSeconds { get; set; }

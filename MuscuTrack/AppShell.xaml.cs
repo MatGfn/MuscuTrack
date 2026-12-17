@@ -9,6 +9,9 @@
             // Pages outside the tab bar, opened with Shell.Current.GoToAsync("exercise?id=...")
             Routing.RegisterRoute("exercise", typeof(Views.ExerciseDetailPage));
             Routing.RegisterRoute("newexercise", typeof(Views.NewExercisePage));
+            Routing.RegisterRoute("programday", typeof(Views.ProgramDayPage));
+            Routing.RegisterRoute("block", typeof(Views.BlockPage));
+            Routing.RegisterRoute("pickexercise", typeof(Views.ExercisesPage)); // same page, "pick" mode
         }
     }
 }

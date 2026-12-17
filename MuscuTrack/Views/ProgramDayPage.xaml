@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:MuscuTrack.Models"
+             xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
+             x:Class="MuscuTrack.Views.ProgramDayPage"
+             x:DataType="vm:ProgramDayViewModel"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *, Auto" RowSpacing="16" Padding="20,20,20,20">
+
+        <!-- Header -->
+        <Grid ColumnDefinitions="Auto, *" ColumnSpacing="14">
+            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                    BackgroundColor="{StaticResource CardBackground}" SemanticProperties.Description="Retour au programme">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M15 18l-6-6 6-6" Stroke="{StaticResource Text}" StrokeThickness="2"
+                      StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                      WidthRequest="10" HeightRequest="16" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Label Grid.Column="1" Text="{Binding DayName}" Style="{StaticResource Title}" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Session name (empty = rest) -->
+        <VerticalStackLayout Grid.Row="1" Spacing="8">
+            <Label Text="NOM DE LA SÉANCE" Style="{StaticResource Overline}" />
+            <Border Style="{StaticResource ListRow}" Padding="14,0" HeightRequest="48">
+                <Entry Text="{Binding SessionName}" Placeholder="Vide = jour de repos" VerticalOptions="Center" />
+            </Border>
+        </VerticalStackLayout>
+
+        <Label Grid.Row="2" Text="BLOCS" Style="{StaticResource Overline}" Margin="0,4,0,-6" />
+
+        <!-- Blocks: tap one to edit it -->
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Blocks}"
+                        SelectionMode="Single" SelectedItem="{Binding SelectedBlock}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <Label Text="Aucun bloc pour ce jour." Style="{StaticResource SecondaryText}"
+                       HorizontalOptions="Center" Margin="0,24" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:BlockItem">
+                    <Border Style="{StaticResource Card}" Padding="16,14">
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                            <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                <Label Text="CIRCUIT" Style="{StaticResource Badge}" Padding="0" IsVisible="{Binding IsCircuit}" />
+                                <Label Text="{Binding Title}" FontFamily="InterSemiBold" FontSize="16" />
+                                <Label Text="{Binding Details}" Style="{StaticResource SecondaryText}" FontSize="13" />
+                            </VerticalStackLayout>
+                            <Path Grid.Column="1" Data="M9 18l6-6-6-6" Stroke="{StaticResource TextSecondary}" StrokeThickness="2"
+                                  StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                                  WidthRequest="8" HeightRequest="14" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Border Grid.Row="4" Style="{StaticResource DashedButton}">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding AddBlockCommand}" />
+            </Border.GestureRecognizers>
+            <Label Text="+ Ajouter un bloc" FontFamily="InterSemiBold" FontSize="15"
+                   HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+    </Grid>
+
+</ContentPage>

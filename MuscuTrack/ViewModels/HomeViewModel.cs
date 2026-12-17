@@ -77,7 +77,7 @@ namespace MuscuTrack.ViewModels
             {
                 var (exerciseCount, minutes) = await _dataService.GetSessionSummaryAsync(todayProgram.Id);
                 TodayTitle = todayProgram.Name!;
-                TodayDetails = $"{exerciseCount} exercices · environ {minutes} min";
+                TodayDetails = $"{exerciseCount} exercice{(exerciseCount > 1 ? "s" : "")} · environ {minutes} min";
                 HasSessionToday = true;
             }
             else

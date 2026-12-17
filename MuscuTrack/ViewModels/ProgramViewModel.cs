@@ -48,7 +48,7 @@ namespace MuscuTrack.ViewModels
                 if (!isRest)
                 {
                     var (count, minutes) = await _dataService.GetSessionSummaryAsync(programDay!.Id);
-                    details = count == 0 ? "Aucun exercice" : $"{count} exercices · {minutes} min";
+                    details = count == 0 ? "Aucun exercice" : $"{count} exercice{(count > 1 ? "s" : "")} · {minutes} min";
                 }
 
                 days.Add(new ProgramDayItem
