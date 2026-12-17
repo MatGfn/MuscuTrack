@@ -84,7 +84,7 @@ namespace MuscuTrack.ViewModels
             RemainingText = remaining > 0 ? $"environ {remaining} min restantes" : "";
 
             ContinueText = current is null
-                ? "Tout est fait"
+                ? "Terminer la séance"
                 : $"{(doneSets == 0 ? "Commencer" : "Continuer")} : {Title(current)}";
         }
 
@@ -140,7 +140,8 @@ namespace MuscuTrack.ViewModels
                 ? TargetFormatter.Duration(e.Target.TargetDurationSeconds ?? 0)
                 : $"{e.Target.TargetReps}";
 
-        private bool CanContinue() => _session.CurrentBlock is not null;
+        // Everything done: the button finishes the session
+        private bool CanContinue() => _session.CurrentBlock is not null || _session.Workout is not null;
 
         // Opens the screen that fits the current block
         [RelayCommand(CanExecute = nameof(CanContinue))]
@@ -148,7 +149,7 @@ namespace MuscuTrack.ViewModels
         {
             var block = _session.CurrentBlock;
             if (block is null)
-                return Task.CompletedTask;
+                return EndAsync();
             if (block.IsCircuit)
                 return Shell.Current.GoToAsync("circuit");
             return Shell.Current.GoToAsync(block.Exercises[0].Exercise.MeasureType == MeasureType.Duration ? "timedset" : "logset");
@@ -163,8 +164,14 @@ namespace MuscuTrack.ViewModels
             if (!await Shell.Current.DisplayAlertAsync("Terminer la séance ?", message, "Terminer", "Annuler"))
                 return;
 
-            await _session.FinishAsync();
-            await Shell.Current.GoToAsync("..");
+            await EndAsync();
+        }
+
+        // Closes the session; the summary replaces this page ("../summary": back, then summary)
+        private async Task EndAsync()
+        {
+            int? workoutId = await _session.FinishAsync();
+            await Shell.Current.GoToAsync(workoutId is null ? ".." : $"../summary?id={workoutId}");
         }
 
         // The session stays in memory: coming back resumes it.

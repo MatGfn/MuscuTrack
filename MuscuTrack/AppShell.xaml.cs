@@ -15,6 +15,7 @@
             Routing.RegisterRoute("logset", typeof(Views.SetEntryPage));
             Routing.RegisterRoute("timedset", typeof(Views.TimedSetPage));
             Routing.RegisterRoute("circuit", typeof(Views.CircuitPage));
+            Routing.RegisterRoute("summary", typeof(Views.SummaryPage));
             Routing.RegisterRoute("pickexercise", typeof(Views.ExercisesPage)); // same page, "pick" mode
         }
     }

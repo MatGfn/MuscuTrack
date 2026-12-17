@@ -206,12 +206,22 @@ namespace MuscuTrack.Services
             RestOver = false;
         }
 
-        // Saves the duration (if at least one set was done) and closes the session.
-        public async Task FinishAsync()
+        // Saves the duration and calories (if at least one set was done) and closes the session.
+        // Returns the id of the saved workout, or null when nothing was done.
+        public async Task<int?> FinishAsync()
         {
+            int? workoutId = Workout?.Id;
             if (Workout is not null)
             {
                 Workout.DurationSeconds = (int)(DateTime.Now - StartedAt).TotalSeconds;
+
+                // First estimate (refined block by block in lesson 27):
+                // kcal = MET x weight (kg) x duration (h); 3.5 = classic strength training, 5 with a circuit.
+                double weight = await _dataService.GetLatestWeightAsync() ?? 75;
+                double met = Sets.Any(s => s.Round is not null) ? 5.0 : 3.5;
+                Workout.Calories = (int)Math.Round(met * weight * Workout.DurationSeconds / 3600.0);
+                Workout.CalorieMethod = CalorieMethod.Met;
+
                 await _dataService.UpdateWorkoutAsync(Workout);
             }
             StopTimer();
@@ -220,6 +230,7 @@ namespace MuscuTrack.Services
             Blocks.Clear();
             Sets.Clear();
             Workout = null;
+            return workoutId;
         }
     }
 }

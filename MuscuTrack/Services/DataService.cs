@@ -137,6 +137,20 @@ namespace MuscuTrack.Services
                 .ToListAsync();
         }
 
+        public async Task<Workout?> GetWorkoutAsync(int id)
+        {
+            var db = await GetDatabaseAsync();
+            return await db.Table<Workout>().Where(w => w.Id == id).FirstOrDefaultAsync();
+        }
+
+        // Latest body weight entered (null if none yet)
+        public async Task<double?> GetLatestWeightAsync()
+        {
+            var db = await GetDatabaseAsync();
+            var entry = await db.Table<WeightEntry>().OrderByDescending(w => w.Date).FirstOrDefaultAsync();
+            return entry?.WeightKg;
+        }
+
         public async Task<List<ExerciseSet>> GetSetsAsync(int workoutId)
         {
             var db = await GetDatabaseAsync();
