@@ -170,6 +170,23 @@
         <Setter Property="Padding" Value="14,10" />
     </Style>
 
+    <!-- Set entry: big "-" / "+" buttons and big number -->
+    <Style TargetType="Border" x:Key="BigStepperButton">
+        <Setter Property="BackgroundColor" Value="{StaticResource ButtonSecondary}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="WidthRequest" Value="56" />
+        <Setter Property="HeightRequest" Value="56" />
+    </Style>
+
+    <Style TargetType="Label" x:Key="BigNumber">
+        <Setter Property="FontFamily" Value="SpaceGroteskBold" />
+        <Setter Property="FontSize" Value="56" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+    </Style>
+
     <!-- Segmented control option (block editor) -->
     <Style TargetType="Border" x:Key="SegmentOption">
         <Setter Property="BackgroundColor" Value="Transparent" />

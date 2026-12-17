@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MuscuTrack.Models;
 using MuscuTrack.Services;
@@ -109,10 +109,17 @@ namespace MuscuTrack.ViewModels
 
         private bool CanContinue() => _session.CurrentBlock is not null;
 
-        // The set entry screen comes in lesson 20
+        // Opens the screen that fits the current block
         [RelayCommand(CanExecute = nameof(CanContinue))]
-        private Task ContinueAsync() =>
-            Shell.Current.DisplayAlertAsync("Bientôt", "La saisie des séries arrive à la leçon 20.", "OK");
+        private Task ContinueAsync()
+        {
+            var block = _session.CurrentBlock;
+            if (block is null)
+                return Task.CompletedTask;
+            if (block.IsCircuit || block.Exercises[0].Exercise.MeasureType == MeasureType.Duration)
+                return Shell.Current.DisplayAlertAsync("Bientôt", "Chrono et circuit arrivent aux leçons 22 et 23.", "OK");
+            return Shell.Current.GoToAsync("logset");
+        }
 
         [RelayCommand]
         private async Task FinishAsync()

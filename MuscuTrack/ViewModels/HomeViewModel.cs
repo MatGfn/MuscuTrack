@@ -30,6 +30,9 @@ namespace MuscuTrack.ViewModels
         public partial bool HasSessionToday { get; set; }
 
         [ObservableProperty]
+        public partial string StartButtonText { get; set; } = "Démarrer la séance";
+
+        [ObservableProperty]
         public partial int SessionsDone { get; set; }
 
         [ObservableProperty]
@@ -83,6 +86,9 @@ namespace MuscuTrack.ViewModels
                 TodayTitle = todayProgram.Name!;
                 TodayDetails = $"{exerciseCount} exercice{(exerciseCount > 1 ? "s" : "")} · environ {minutes} min";
                 HasSessionToday = true;
+                // A workout already saved today: the button resumes it
+                StartButtonText = Days.Any(d => d.IsToday && d.Status == DayStatus.Done)
+                    ? "Reprendre la séance" : "Démarrer la séance";
             }
             else
             {

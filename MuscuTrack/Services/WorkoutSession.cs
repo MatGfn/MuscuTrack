@@ -1,4 +1,4 @@
-using MuscuTrack.Models;
+﻿using MuscuTrack.Models;
 
 namespace MuscuTrack.Services
 {
@@ -75,6 +75,33 @@ namespace MuscuTrack.Services
         public bool IsDone(SessionBlock block) => DoneSets(block) >= TotalSets(block);
 
         public SessionBlock? CurrentBlock => Blocks.FirstOrDefault(b => !IsDone(b));
+
+        // Sets of a block in the order they were done
+        public List<ExerciseSet> SetsOf(SessionBlock block)
+        {
+            var ids = block.Exercises.Select(e => e.Exercise.Id).ToHashSet();
+            return Sets.Where(s => ids.Contains(s.ExerciseId) && (s.Round is not null) == block.IsCircuit)
+                .OrderBy(s => s.Id).ToList();
+        }
+
+        // Saves a set. The first set of the session creates the Workout row.
+        public async Task AddSetAsync(ExerciseSet set)
+        {
+            if (Workout is null)
+            {
+                Workout = new Workout
+                {
+                    Date = StartedAt,
+                    ProgramDayId = Day!.Id,
+                    Name = Day.Name ?? "Séance" // copy: the history keeps the name if the program changes
+                };
+                await _dataService.AddWorkoutAsync(Workout);
+            }
+
+            set.WorkoutId = Workout.Id;
+            await _dataService.AddSetAsync(set);
+            Sets.Add(set);
+        }
 
         // Saves the duration (if at least one set was done) and closes the session.
         public async Task FinishAsync()

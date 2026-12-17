@@ -1,0 +1,120 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:MuscuTrack.Models"
+             xmlns:vm="clr-namespace:MuscuTrack.ViewModels"
+             x:Class="MuscuTrack.Views.SetEntryPage"
+             x:DataType="vm:SetEntryViewModel"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto, *, Auto" RowSpacing="16" Padding="20,20,20,20">
+
+        <!-- Header: back, (rest timer in lesson 21), exercise sheet -->
+        <Grid x:Name="Header" ColumnDefinitions="Auto, *, Auto">
+            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                    BackgroundColor="{StaticResource CardBackground}" SemanticProperties.Description="Retour à la séance">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M15 18l-6-6 6-6" Stroke="{StaticResource Text}" StrokeThickness="2"
+                      StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                      WidthRequest="10" HeightRequest="16" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Border Grid.Column="2" WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                    BackgroundColor="{StaticResource CardBackground}" SemanticProperties.Description="Fiche de l'exercice">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenExerciseCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7.5v.5" Stroke="{StaticResource Text}"
+                      StrokeThickness="2" StrokeLineCap="Round" Aspect="Uniform"
+                      WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16">
+
+                <!-- Exercise and set number -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{Binding ExerciseName}" Style="{StaticResource Title}" />
+                    <Label Style="{StaticResource SecondaryText}" FontSize="15">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Série " />
+                                <Span Text="{Binding SetNumber}" TextColor="{StaticResource Accent}" FontFamily="InterSemiBold" />
+                                <Span Text="{Binding TotalSets, StringFormat=' sur {0}'}" />
+                                <Span Text="{Binding LastTimeText}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+
+                <!-- Weight -->
+                <Border Style="{StaticResource Card}" StrokeShape="RoundRectangle 20" Padding="18" IsVisible="{Binding HasWeight}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="POIDS (KG)" Style="{StaticResource Overline}" />
+                        <Grid ColumnDefinitions="Auto, *, Auto">
+                            <Border Style="{StaticResource BigStepperButton}" SemanticProperties.Description="Diminuer le poids">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding DecreaseWeightCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="−" FontSize="28" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Grid.Column="1" Text="{Binding Weight, StringFormat='{0:0.#}'}" Style="{StaticResource BigNumber}" />
+                            <Border Grid.Column="2" Style="{StaticResource BigStepperButton}" SemanticProperties.Description="Augmenter le poids">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding IncreaseWeightCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="+" FontSize="28" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+                        <Label Text="pas de 2,5 kg" Style="{StaticResource SecondaryText}" FontSize="12" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Reps -->
+                <Border Style="{StaticResource Card}" StrokeShape="RoundRectangle 20" Padding="18">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="RÉPÉTITIONS" Style="{StaticResource Overline}" />
+                        <Grid ColumnDefinitions="Auto, *, Auto">
+                            <Border Style="{StaticResource BigStepperButton}" SemanticProperties.Description="Diminuer les répétitions">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding DecreaseRepsCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="−" FontSize="28" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Grid.Column="1" Text="{Binding Reps}" Style="{StaticResource BigNumber}" />
+                            <Border Grid.Column="2" Style="{StaticResource BigStepperButton}" SemanticProperties.Description="Augmenter les répétitions">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding IncreaseRepsCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="+" FontSize="28" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Sets already done -->
+                <Label Text="SÉRIES FAITES" Style="{StaticResource Overline}" IsVisible="{Binding HasDoneSets}" Margin="0,4,0,-8" />
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding DoneSets}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:SetLine">
+                            <Border Style="{StaticResource ListRow}">
+                                <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="14">
+                                    <Label Text="{Binding Label}" FontSize="15" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding Value}" FontFamily="SpaceGroteskBold" FontSize="15" VerticalOptions="Center" />
+                                    <Path Grid.Column="2" Data="M5 12l5 5L20 7" Stroke="{StaticResource Accent}" StrokeThickness="3"
+                                          StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                                          WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button Grid.Row="2" Text="{Binding ValidateText}" Command="{Binding ValidateCommand}" />
+    </Grid>
+
+</ContentPage>
