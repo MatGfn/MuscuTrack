@@ -54,6 +54,11 @@ namespace MuscuTrack
             builder.Services.AddTransient<HistoryViewModel>();
             builder.Services.AddTransient<HistoryPage>();
             builder.Services.AddSingleton<ProfileSettings>();
+#if ANDROID
+            builder.Services.AddSingleton<IHeartRateSource, Platforms.Android.HealthConnectHeartRate>();
+#else
+            builder.Services.AddSingleton<IHeartRateSource, NoHeartRateSource>();
+#endif
             builder.Services.AddTransient<ProfileViewModel>();
             builder.Services.AddTransient<ProfilePage>();
             builder.Services.AddTransient<ExercisesViewModel>();

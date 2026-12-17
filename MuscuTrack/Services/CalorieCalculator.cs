@@ -1,4 +1,4 @@
-namespace MuscuTrack.Services
+﻿namespace MuscuTrack.Services
 {
     // Effort of one block of a workout: its MET and an estimate of the time spent on it.
     public record BlockEffort(double Met, int EstimatedSeconds);
@@ -47,6 +47,19 @@ namespace MuscuTrack.Services
             double rests = (setCount - roundCount) * restBetweenExercisesSeconds   // inside each round
                          + (roundCount - 1) * restBetweenRoundsSeconds;
             return (int)Math.Round(work + Math.Max(0, rests));
+        }
+
+        // Keytel et al. (2005): energy from the average heart rate, weight, age and sex.
+        // Gives kJ per minute; / 4.184 for kcal.
+        public static int Keytel(double averageHeartRate, double weightKg, int age, bool isMale, int seconds)
+        {
+            if (averageHeartRate <= 0 || weightKg <= 0 || age <= 0 || seconds <= 0)
+                return 0;
+            double kjPerMinute = isMale
+                ? -55.0969 + 0.6309 * averageHeartRate + 0.1988 * weightKg + 0.2017 * age
+                : -20.4022 + 0.4472 * averageHeartRate - 0.1263 * weightKg + 0.074 * age;
+            double kcal = Math.Max(0, kjPerMinute) / 4.184 * seconds / 60.0;
+            return (int)Math.Round(kcal);
         }
 
         // Total of the workout. The estimated times are scaled so that they add up to the real

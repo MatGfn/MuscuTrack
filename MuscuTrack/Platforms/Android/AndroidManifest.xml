@@ -1,16 +1,38 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-	<application android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true"></application>
+	<application android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true">
+		<!-- Health Connect (Android 14+): screen explaining why the app reads health data.
+		     Required, otherwise the permission request is refused. Opens the app. -->
+		<activity-alias android:name="ViewPermissionUsageActivity" android:exported="true"
+		                android:targetActivity="com.companyname.muscutrack.MainActivity"
+		                android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+				<category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+			</intent-filter>
+		</activity-alias>
+		<!-- Same for Android 13 and before (Health Connect app) -->
+		<activity-alias android:name="ShowPermissionsRationaleActivity" android:exported="true"
+		                android:targetActivity="com.companyname.muscutrack.MainActivity">
+			<intent-filter>
+				<action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+			</intent-filter>
+		</activity-alias>
+	</application>
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission android:name="android.permission.INTERNET" />
 	<!-- MediaPicker.CapturePhotoAsync: custom exercise photo -->
 	<uses-permission android:name="android.permission.CAMERA" />
 	<!-- Vibration at the end of the rest -->
 	<uses-permission android:name="android.permission.VIBRATE" />
+	<!-- Heart rate from Health Connect (calories, Keytel formula) -->
+	<uses-permission android:name="android.permission.health.READ_HEART_RATE" />
 	<!-- Android 11+: declare that the app opens the camera app -->
 	<queries>
 		<intent>
 			<action android:name="android.media.action.IMAGE_CAPTURE" />
 		</intent>
+		<!-- Health Connect app (Android 13 and before) -->
+		<package android:name="com.google.android.apps.healthdata" />
 	</queries>
 </manifest>

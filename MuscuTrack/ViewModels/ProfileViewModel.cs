@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MuscuTrack.Controls;
@@ -13,12 +13,59 @@ namespace MuscuTrack.ViewModels
         private static readonly CultureInfo French = new("fr-FR");
         private readonly DataService _dataService;
         private readonly ProfileSettings _settings;
+        private readonly IHeartRateSource _heartRate;
         private double? _savedWeight;
 
-        public ProfileViewModel(DataService dataService, ProfileSettings settings)
+        public ProfileViewModel(DataService dataService, ProfileSettings settings, IHeartRateSource heartRate)
         {
             _dataService = dataService;
             _settings = settings;
+            _heartRate = heartRate;
+        }
+
+        // ---------- Connected watch (Health Connect) ----------
+
+        [ObservableProperty] public partial string WatchText { get; set; } = "";
+        [ObservableProperty] public partial bool IsWatchConnected { get; set; }
+        [ObservableProperty] public partial bool CanConnectWatch { get; set; }
+
+        private async Task LoadWatchAsync()
+        {
+            try
+            {
+                var status = await _heartRate.GetStatusAsync();
+                IsWatchConnected = status == HeartRateStatus.Ready;
+                CanConnectWatch = status == HeartRateStatus.NeedsPermission;
+                WatchText = status switch
+                {
+                    HeartRateStatus.Unavailable => "Non disponible sur cet appareil",
+                    HeartRateStatus.NeedsPermission => "Autorise la lecture du pouls",
+                    _ => await LastSampleTextAsync()
+                };
+            }
+            catch (Exception ex)
+            {
+                IsWatchConnected = CanConnectWatch = false;
+                WatchText = $"Erreur : {ex.Message}";
+            }
+        }
+
+        private async Task<string> LastSampleTextAsync()
+        {
+            var samples = await _heartRate.ReadAsync(DateTime.Now.AddDays(-1), DateTime.Now);
+            if (samples.Count == 0)
+                return "Connecté · aucun pouls ces dernières 24 h";
+            var last = samples.Max(s => s.Time);
+            int minutes = (int)(DateTime.Now - last).TotalMinutes;
+            string ago = minutes < 1 ? "à l'instant" : minutes < 60 ? $"il y a {minutes} min" : $"il y a {minutes / 60} h";
+            return $"Connecté · pouls reçu {ago}";
+        }
+
+        [RelayCommand]
+        private async Task ConnectWatchAsync()
+        {
+            await _heartRate.RequestPermissionAsync();
+            await LoadWatchAsync();
         }
 
         [ObservableProperty]
@@ -71,6 +118,7 @@ namespace MuscuTrack.ViewModels
             Age = _settings.Age;
             IsMale = _settings.IsMale;
             CalorieMode = _settings.CalorieMode;
+            await LoadWatchAsync();
         }
 
         // "1ᵉʳ décembre", "15 décembre"

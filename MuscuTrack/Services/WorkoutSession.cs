@@ -9,10 +9,14 @@ namespace MuscuTrack.Services
     public class WorkoutSession
     {
         private readonly DataService _dataService;
+        private readonly ProfileSettings _settings;
+        private readonly IHeartRateSource _heartRate;
 
-        public WorkoutSession(DataService dataService)
+        public WorkoutSession(DataService dataService, ProfileSettings settings, IHeartRateSource heartRate)
         {
             _dataService = dataService;
+            _settings = settings;
+            _heartRate = heartRate;
         }
 
         public ProgramDay? Day { get; private set; }
@@ -206,6 +210,24 @@ namespace MuscuTrack.Services
             RestOver = false;
         }
 
+        // Average heart rate of the workout, or null (MET mode, no watch, no permission, too few samples)
+        private async Task<int?> AverageHeartRateAsync()
+        {
+            if (_settings.CalorieMode == CalorieMode.Met)
+                return null;
+            try
+            {
+                if (await _heartRate.GetStatusAsync() != HeartRateStatus.Ready)
+                    return null;
+                var samples = await _heartRate.ReadAsync(StartedAt, DateTime.Now);
+                return samples.Count >= 5 ? (int)Math.Round(samples.Average(s => s.Bpm)) : null;
+            }
+            catch (Exception)
+            {
+                return null; // Health Connect error: fall back on MET
+            }
+        }
+
         // MET and estimated time of a block, from the sets really done
         private BlockEffort Effort(SessionBlock block)
         {
@@ -235,10 +257,21 @@ namespace MuscuTrack.Services
             {
                 Workout.DurationSeconds = (int)(DateTime.Now - StartedAt).TotalSeconds;
 
-                // MET, block by block (CalorieCalculator)
                 double weight = await _dataService.GetLatestWeightAsync() ?? 75;
-                Workout.Calories = CalorieCalculator.Total(Blocks.Select(Effort).ToList(), weight, Workout.DurationSeconds);
-                Workout.CalorieMethod = CalorieMethod.Met;
+                int? averageHeartRate = await AverageHeartRateAsync();
+                if (averageHeartRate is int bpm && _settings.Age is int age && _settings.IsMale is bool isMale)
+                {
+                    // Keytel: heart rate from the watch
+                    Workout.Calories = CalorieCalculator.Keytel(bpm, weight, age, isMale, Workout.DurationSeconds);
+                    Workout.CalorieMethod = CalorieMethod.HeartRate;
+                }
+                else
+                {
+                    // MET, block by block
+                    Workout.Calories = CalorieCalculator.Total(Blocks.Select(Effort).ToList(), weight, Workout.DurationSeconds);
+                    Workout.CalorieMethod = CalorieMethod.Met;
+                }
+                Workout.AverageHeartRate = averageHeartRate;
 
                 await _dataService.UpdateWorkoutAsync(Workout);
             }

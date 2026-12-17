@@ -1,4 +1,4 @@
-using SQLite;
+﻿using SQLite;
 
 namespace MuscuTrack.Models
 {
@@ -27,5 +27,8 @@ namespace MuscuTrack.Models
 
         public int? Calories { get; set; }
         public CalorieMethod? CalorieMethod { get; set; }
+
+        // Average heart rate during the workout (Health Connect), when known
+        public int? AverageHeartRate { get; set; }
     }
 }

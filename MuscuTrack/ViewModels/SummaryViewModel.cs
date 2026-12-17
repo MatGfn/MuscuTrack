@@ -56,6 +56,7 @@ namespace MuscuTrack.ViewModels
             CaloriesText = workout.Calories is null ? "—" : $"≈ {workout.Calories}";
             double? bodyWeight = await _dataService.GetLatestWeightAsync();
             MethodText = workout.Calories is null ? "Pas d'estimation des calories pour cette séance"
+                : workout.CalorieMethod == CalorieMethod.HeartRate ? $"Calculé avec ta montre · pouls moyen {workout.AverageHeartRate} bpm"
                 : bodyWeight is null
                 ? "Estimation MET · poids par défaut 75 kg (à saisir dans le profil)"
                 : $"Estimation MET · poids {bodyWeight:0.#} kg";

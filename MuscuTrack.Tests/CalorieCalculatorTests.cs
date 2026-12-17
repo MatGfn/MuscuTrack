@@ -79,5 +79,34 @@ namespace MuscuTrack.Tests
             Assert.Equal(0, CalorieCalculator.Total(blocks, 0, 3600));
             Assert.Equal(0, CalorieCalculator.Total([], 80, 3600));
         }
+
+        [Fact]
+        public void Keytel_for_a_man()
+        {
+            // (-55.0969 + 0.6309 x 130 + 0.1988 x 80 + 0.2017 x 38) / 4.184 = 10.69 kcal/min, x 60 min
+            double perMinute = (-55.0969 + 0.6309 * 130 + 0.1988 * 80 + 0.2017 * 38) / 4.184;
+            Assert.Equal((int)Math.Round(perMinute * 60), CalorieCalculator.Keytel(130, 80, 38, isMale: true, 3600));
+        }
+
+        [Fact]
+        public void Keytel_for_a_woman()
+        {
+            double perMinute = (-20.4022 + 0.4472 * 130 - 0.1263 * 60 + 0.074 * 30) / 4.184;
+            Assert.Equal((int)Math.Round(perMinute * 45), CalorieCalculator.Keytel(130, 60, 30, isMale: false, 2700));
+        }
+
+        [Fact]
+        public void Keytel_never_goes_negative()
+        {
+            // very low heart rate: the formula would be negative
+            Assert.Equal(0, CalorieCalculator.Keytel(40, 50, 20, isMale: true, 3600));
+        }
+
+        [Fact]
+        public void Keytel_needs_every_input()
+        {
+            Assert.Equal(0, CalorieCalculator.Keytel(0, 80, 38, true, 3600));
+            Assert.Equal(0, CalorieCalculator.Keytel(130, 80, 0, true, 3600));
+        }
     }
 }
