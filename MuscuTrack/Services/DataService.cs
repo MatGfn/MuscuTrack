@@ -33,6 +33,10 @@ namespace MuscuTrack.Services
                 typeof(ExerciseSet),
                 typeof(WeightEntry));
 
+            // First launch: import the exercise library (free-exercise-db).
+            if (await db.Table<Exercise>().Where(e => e.SourceId != null).CountAsync() == 0)
+                await ExerciseImporter.ImportAsync(db);
+
             // First launch: empty program, fill the database with demo content.
             if (await db.Table<ProgramDay>().CountAsync() == 0)
                 await DemoData.SeedAsync(db);

@@ -1,4 +1,4 @@
-using MuscuTrack.Models;
+﻿using MuscuTrack.Models;
 using SQLite;
 
 namespace MuscuTrack.Services
@@ -9,31 +9,31 @@ namespace MuscuTrack.Services
     {
         public static async Task SeedAsync(SQLiteAsyncConnection db)
         {
-            // 1. Exercises
-            var exercises = new Dictionary<string, Exercise>();
-            void Add(string name, string muscles, string equipment, MeasureType measure = MeasureType.RepsWeight) =>
-                exercises[name] = new Exercise { Name = name, Muscles = muscles, Equipment = equipment, MeasureType = measure };
-
-            Add("Développé couché", "chest,triceps", "barbell");
-            Add("Développé incliné haltères", "chest,shoulders", "dumbbell");
-            Add("Dips", "triceps,chest", "body only");
-            Add("Extension triceps poulie", "triceps", "cable");
-            Add("Tractions", "lats,biceps", "body only");
-            Add("Rowing barre", "middle back,lats", "barbell");
-            Add("Tirage vertical", "lats", "cable");
-            Add("Curl haltères", "biceps", "dumbbell");
-            Add("Squat", "quadriceps,glutes", "barbell");
-            Add("Soulevé de terre roumain", "hamstrings,glutes", "barbell");
-            Add("Fentes", "quadriceps,glutes", "dumbbell");
-            Add("Mollets debout", "calves", "machine");
-            Add("Développé militaire", "shoulders,triceps", "barbell");
-            Add("Élévations latérales", "shoulders", "dumbbell");
-            Add("Gainage", "abdominals", "body only", MeasureType.Duration);
-            Add("Burpees", "full body", "body only");
-            Add("Kettlebell swing", "glutes,hamstrings", "kettlebells");
-            Add("Pompes", "chest,triceps", "body only");
-
-            await db.InsertAllAsync(exercises.Values); // sets each Exercise.Id
+            // 1. Exercises: taken from the imported library (free-exercise-db ids)
+            var library = (await db.Table<Exercise>().Where(e => e.SourceId != null).ToListAsync())
+                .ToDictionary(e => e.SourceId!);
+            var sourceIds = new Dictionary<string, string>
+            {
+                ["Développé couché"] = "Barbell_Bench_Press_-_Medium_Grip",
+                ["Développé incliné haltères"] = "Incline_Dumbbell_Press",
+                ["Dips"] = "Dips_-_Triceps_Version",
+                ["Extension triceps poulie"] = "Triceps_Pushdown",
+                ["Tractions"] = "Pullups",
+                ["Rowing barre"] = "Bent_Over_Barbell_Row",
+                ["Tirage vertical"] = "Wide-Grip_Lat_Pulldown",
+                ["Curl haltères"] = "Dumbbell_Bicep_Curl",
+                ["Squat"] = "Barbell_Squat",
+                ["Soulevé de terre roumain"] = "Romanian_Deadlift",
+                ["Fentes"] = "Dumbbell_Lunges",
+                ["Mollets debout"] = "Standing_Calf_Raises",
+                ["Développé militaire"] = "Standing_Military_Press",
+                ["Élévations latérales"] = "Side_Lateral_Raise",
+                ["Gainage"] = "Plank",
+                ["Burpees"] = "Burpees",
+                ["Kettlebell swing"] = "One-Arm_Kettlebell_Swings",
+                ["Pompes"] = "Pushups",
+            };
+            var exercises = sourceIds.ToDictionary(pair => pair.Key, pair => library[pair.Value]);
 
             // 2. Weekly program (Wednesday and Sunday are rest days)
             var days = new Dictionary<DayOfWeek, ProgramDay>

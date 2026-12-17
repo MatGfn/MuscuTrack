@@ -42,7 +42,9 @@ Fait (leçons 1 à 6) :
 
 - Leçon 11 terminée : `Services/DemoData.cs` remplit la base au premier lancement (table `ProgramDay` vide) : 18 exercices, programme (repos mercredi et dimanche, circuit le samedi), 6 semaines de séances avec charges +2,5 kg/semaine, poids. `DataService` : `GetWorkoutsBetweenAsync`, `GetAllWorkoutsAsync`, `GetSessionSummaryAsync` (nombre d'exercices + durée estimée arrondie à 5 min), `GetLatestRecordsAsync` (série qui bat le meilleur poids précédent de l'exercice). `HomeViewModel.LoadAsync` construit tout l'accueil depuis la base (plus aucune valeur factice) ; propriétés en `[ObservableProperty]` car remplies après l'affichage. Nouveau `DayStatus.Missed` (séance passée non faite, affichée comme `Rest`). Bouton « Démarrer » masqué un jour de repos (`HasSessionToday`).
 
-Prochaine étape, leçon 12 : import de free-exercise-db.
+- Leçon 12 terminée : `Resources/Raw/exercises.json` (free-exercise-db, 887 exercices) importé au premier lancement par `Services/ExerciseImporter.cs` (`FileSystem.OpenAppPackageFileAsync`, `System.Text.Json` avec générateur de source `ExerciseJsonContext`). `Exercise` gagne `NameEn`, `SecondaryMuscles`, `Instructions`, `SecondImagePath`. `force == "static"` → `MeasureType.Duration`. `Services/ExerciseTranslations.cs` : muscles et équipements en français (clés anglaises en base), 86 noms traduits (les autres restent en anglais). `DemoData` référence les exercices importés par `SourceId`.
+
+Prochaine étape, leçon 13 : `CollectionView`, recherche, filtres.
 
 À faire plus tard : trait de séparation au-dessus de la barre d'onglets (`#26292E` dans le mockup), bouton profil dans l'en-tête de l'accueil (leçon 26), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 
