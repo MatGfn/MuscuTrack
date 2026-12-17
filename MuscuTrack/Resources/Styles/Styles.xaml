@@ -83,6 +83,12 @@
         <Setter Property="FontFamily" Value="SpaceGroteskBold" />
     </Style>
 
+    <Style TargetType="Label" x:Key="StatValue">
+        <Setter Property="TextColor" Value="{StaticResource Text}" />
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontFamily" Value="SpaceGroteskBold" />
+    </Style>
+
     <Style TargetType="Label" x:Key="SecondaryText">
         <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
         <Setter Property="FontSize" Value="14" />

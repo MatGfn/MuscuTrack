@@ -20,6 +20,14 @@ namespace MuscuTrack.ViewModels
         [ObservableProperty]
         public partial string TodayDetails { get; set; } = "4 exercices · environ 55 min";
 
+        // Computed from Days in the constructor.
+        public int SessionsDone { get; }
+        public int SessionsPlanned { get; }
+
+        // Fake data until the SQLite database exists (lesson 9).
+        public int SessionsThisMonth { get; } = 7;
+        public int WeekStreak { get; } = 5;
+
         public HomeViewModel()
         {
             var today = Today;
@@ -41,6 +49,9 @@ namespace MuscuTrack.ViewModels
 
                 Days.Add(day);
             }
+
+            SessionsDone = Days.Count(d => d.Status == DayStatus.Done);
+            SessionsPlanned = Days.Count(d => d.Status != DayStatus.Rest);
         }
 
         // Fake weekly program until the SQLite database exists (lesson 9).

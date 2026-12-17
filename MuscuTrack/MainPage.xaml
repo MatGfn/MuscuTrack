@@ -26,45 +26,76 @@
                 </VerticalStackLayout>
             </Border>
 
-            <FlexLayout JustifyContent="SpaceBetween" BindableLayout.ItemsSource="{Binding Days}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="models:WeekDay">
-                        <VerticalStackLayout Spacing="8">
-                            <Label Text="{Binding Letter}" Style="{StaticResource DayLetter}" />
-                            <Border Style="{StaticResource DayCircle}">
-                                <Border.Triggers>
-                                    <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:DayStatus.Done}">
-                                        <Setter Property="Background" Value="{StaticResource Accent}" />
-                                    </DataTrigger>
-                                    <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:DayStatus.Today}">
-                                        <Setter Property="Background" Value="Transparent" />
-                                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
-                                        <Setter Property="StrokeThickness" Value="2" />
-                                    </DataTrigger>
-                                    <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:DayStatus.Planned}">
-                                        <Setter Property="Background" Value="Transparent" />
-                                        <Setter Property="Stroke" Value="{StaticResource TextSecondary}" />
-                                        <Setter Property="StrokeThickness" Value="2" />
-                                        <Setter Property="StrokeDashArray" Value="2,2" />
-                                    </DataTrigger>
-                                    <!-- Rest: nothing to change, the DayCircle style is already the grey circle -->
-                                </Border.Triggers>
+            <!-- Cette semaine : titre + compteur, puis les 7 jours -->
+            <VerticalStackLayout Spacing="12">
+                <Grid ColumnDefinitions="*, Auto">
+                    <Label Text="CETTE SEMAINE" Style="{StaticResource Overline}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Style="{StaticResource SecondaryText}" FontSize="13">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding SessionsDone}" TextColor="{StaticResource Text}" FontFamily="InterSemiBold" />
+                                <Span Text="{Binding SessionsPlanned, StringFormat=' / {0} séances'}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </Grid>
 
-                                <Label Text="✓" IsVisible="False"
-                                       FontFamily="InterSemiBold" FontSize="18"
-                                       TextColor="{StaticResource Background}"
-                                       HorizontalOptions="Center" VerticalOptions="Center">
-                                    <Label.Triggers>
-                                        <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static models:DayStatus.Done}">
-                                            <Setter Property="IsVisible" Value="True" />
+                <FlexLayout JustifyContent="SpaceBetween" BindableLayout.ItemsSource="{Binding Days}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:WeekDay">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{Binding Letter}" Style="{StaticResource DayLetter}" />
+                                <Border Style="{StaticResource DayCircle}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:DayStatus.Done}">
+                                            <Setter Property="Background" Value="{StaticResource Accent}" />
                                         </DataTrigger>
-                                    </Label.Triggers>
-                                </Label>
-                            </Border>
-                        </VerticalStackLayout>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </FlexLayout>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:DayStatus.Today}">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                            <Setter Property="StrokeThickness" Value="2" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="{x:Static models:DayStatus.Planned}">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="Stroke" Value="{StaticResource TextSecondary}" />
+                                            <Setter Property="StrokeThickness" Value="2" />
+                                            <Setter Property="StrokeDashArray" Value="2,2" />
+                                        </DataTrigger>
+                                        <!-- Rest: nothing to change, the DayCircle style is already the grey circle -->
+                                    </Border.Triggers>
+
+                                    <Label Text="✓" IsVisible="False"
+                                           FontFamily="InterSemiBold" FontSize="18"
+                                           TextColor="{StaticResource Background}"
+                                           HorizontalOptions="Center" VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="{x:Static models:DayStatus.Done}">
+                                                <Setter Property="IsVisible" Value="True" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+            </VerticalStackLayout>
+
+            <!-- Stats : deux cartes côte à côte -->
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Séances ce mois" Style="{StaticResource SecondaryText}" FontSize="13" />
+                        <Label Text="{Binding SessionsThisMonth}" Style="{StaticResource StatValue}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Semaines d'affilée" Style="{StaticResource SecondaryText}" FontSize="13" />
+                        <Label Text="{Binding WeekStreak}" Style="{StaticResource StatValue}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
 
         </VerticalStackLayout>
     </ScrollView>
