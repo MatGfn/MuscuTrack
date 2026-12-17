@@ -32,7 +32,9 @@ Fait (leçons 1 à 6) :
 
 - Leçon 7a terminée : `x:DataType="vm:HomeViewModel"` sur la `ContentPage` (bindings de la page compilés). En-tête : `DateTime Today` + `StringFormat='{0:dddd d MMMM}'` + `TextTransform="Uppercase"`. Carte « Aujourd'hui » : `TodayTitle` et `TodayDetails` en `[ObservableProperty] public partial string ... { get; set; }` (syntaxe C# 14, valeurs factices). Culture `fr-FR` imposée au début de `MauiProgram.CreateMauiApp()`.
 
-Prochaine étape, leçon 7b : stats et records de l'accueil (écran 1 du mockup).
+- Leçon 7b/7c terminées : « CETTE SEMAINE x / y séances » (`SessionsDone`/`SessionsPlanned` calculés depuis `Days`, `FormattedString` + `Span`), deux cartes de stats (`SessionsThisMonth`, `WeekStreak`, style `StatValue`), « DERNIERS RECORDS » (`Models/PersonalRecord.cs`, `LatestRecords`, `BindableLayout` sur un `VerticalStackLayout`, style `ListRow`, icône trophée en `Path` avec le tracé SVG du mockup). Valeurs factices.
+
+Prochaine étape, leçon 8 : navigation Shell, 4 onglets, `MainPage` → `HomePage`.
 
 À faire plus tard : renommer `MainPage` en `HomePage` (leçon 8), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
 
@@ -119,6 +121,8 @@ Le parcours complet (31 leçons, chacune liée à un écran du mockup) est dans 
 - Un `DataTemplate` n'accepte qu'**un seul élément racine** (sinon « DataTemplateContent est définie plusieurs fois ») : envelopper dans un layout.
 - Les `{StaticResource}` d'un `DataTemplate` ne sont résolus que quand le template sert : une clé manquante ne plante qu'une fois la liste remplie.
 - Le téléphone est réglé en **anglais** (`en-US`) : sans culture imposée, `StringFormat` affiche « THURSDAY 17 DECEMBER ». D'où `CultureInfo("fr-FR")` dans `MauiProgram.cs` (attention aux virgules décimales à la saisie).
+- `StringFormat` : un espace **final** dans la chaîne est supprimé (`'{0} kg × '` → « kg ×5 »), un espace initial est conservé. Mettre l'espace au début du `Span` suivant.
+- Téléphone : « Rester activé » (`stay_on_while_plugged_in` = 3) est activé pour que l'écran ne se verrouille pas pendant le développement. Captures possibles par `adb exec-out screencap -p` (adb : `C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe`).
 - Plantage Android `JavaProxyThrowable` : la vraie erreur est dans l'**InnerException** (ou la fenêtre Sortie).
 
 ## Build

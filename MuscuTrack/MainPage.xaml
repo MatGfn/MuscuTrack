@@ -97,6 +97,36 @@
                 </Border>
             </Grid>
 
+            <!-- Derniers records -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="DERNIERS RECORDS" Style="{StaticResource Overline}" />
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding LatestRecords}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:PersonalRecord">
+                            <Border Style="{StaticResource ListRow}">
+                                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+                                    <!-- Trophy icon, drawn from SVG path data -->
+                                    <Path Data="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"
+                                          Stroke="{StaticResource Accent}" StrokeThickness="2"
+                                          StrokeLineCap="Round" StrokeLineJoin="Round"
+                                          Aspect="Uniform" WidthRequest="18" HeightRequest="18"
+                                          VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding ExerciseName}" FontSize="15" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" FontFamily="SpaceGroteskBold" FontSize="15" VerticalOptions="Center">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding Weight, StringFormat='{0:0.#} kg'}" />
+                                                <Span Text="{Binding Reps, StringFormat=' × {0}'}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
         </VerticalStackLayout>
     </ScrollView>
 

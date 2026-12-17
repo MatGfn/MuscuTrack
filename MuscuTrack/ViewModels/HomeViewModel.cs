@@ -28,6 +28,12 @@ namespace MuscuTrack.ViewModels
         public int SessionsThisMonth { get; } = 7;
         public int WeekStreak { get; } = 5;
 
+        public ObservableCollection<PersonalRecord> LatestRecords { get; } = new()
+        {
+            new PersonalRecord { ExerciseName = "Développé couché", Weight = 82.5, Reps = 5 },
+            new PersonalRecord { ExerciseName = "Squat", Weight = 110, Reps = 5 }
+        };
+
         public HomeViewModel()
         {
             var today = Today;
