@@ -112,6 +112,12 @@
             <VerticalStackLayout Spacing="8">
                 <Label Text="DERNIERS RECORDS" Style="{StaticResource Overline}" />
                 <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding LatestRecords}">
+                    <!-- Shown while the list is empty (first days of use) -->
+                    <BindableLayout.EmptyView>
+                        <Border Style="{StaticResource ListRow}">
+                            <Label Text="Bats une charge et ton premier record apparaîtra ici." Style="{StaticResource SecondaryText}" />
+                        </Border>
+                    </BindableLayout.EmptyView>
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="models:PersonalRecord">
                             <Border Style="{StaticResource ListRow}">

@@ -24,7 +24,7 @@ Mathieu **apprend** MAUI avec ce projet. Il est développeur C# (environ 3 ans, 
 Fait (leçons 1 à 6) :
 - Thème sombre : couleurs dans `Resources/Styles/Colors.xaml`, styles dans `Resources/Styles/Styles.xaml`.
 - Polices Inter et Space Grotesk enregistrées dans `MauiProgram.cs`.
-- Splash screen et icône (logo sans texte, fond transparent, couleur `#101010` dans le `.csproj`).
+- Splash screen et icône (logo sans texte, fond transparent, couleur `#1A1919` = `Background` dans le `.csproj` et `appicon.svg`).
 - `MainPage.xaml` : début de l'écran d'accueil (en-tête, carte « Aujourd'hui », rangée des 7 jours).
 - Leçon 5 terminée : `Models/WeekDay.cs` (`Letter`, `Date`, `IsToday`) et `ViewModels/HomeViewModel.cs` (`ObservableCollection<WeekDay> Days`, semaine qui commence le lundi). `BindingContext = new HomeViewModel();` dans `MainPage.xaml.cs`. La rangée des jours est un `FlexLayout JustifyContent="SpaceBetween"` + `BindableLayout` + `DataTemplate x:DataType="models:WeekDay"`.
 
@@ -76,9 +76,11 @@ Fait (leçons 1 à 6) :
 
 - Leçon 28 terminée (partiellement vérifiée) : paquet `Xamarin.AndroidX.Health.Connect.ConnectClient` **1.1.0-alpha07** (Android seulement ; les versions 1.1.0.x exigent AndroidX Lifecycle 2.11 et entrent en conflit NU1107 avec MAUI 10), `minSdk` Android passé à **26**. `Services/IHeartRateSource` (+ `NoHeartRateSource` hors Android) ; `Platforms/Android/HealthConnectHeartRate` : `GetSdkStatus`, `GetGrantedPermissions`, `ReadRecords` (`HeartRateRecord`, `TimeRangeFilter.Between`, `JvmClassMappingKt.GetKotlinClass`), pont coroutine Kotlin → `Task` (`KotlinTask` : `IContinuation`, `COROUTINE_SUSPENDED`, échec lu dans `kotlin.Result$Failure`). Demande d'autorisation : Android 14+ = permission d'exécution ordinaire, via une permission MAUI personnalisée (`HeartRatePermission : Permissions.BasePlatformPermission`) ; avant Android 14, contrat `PermissionController` (non testé). Manifeste : `READ_HEART_RATE`, `activity-alias` `VIEW_PERMISSION_USAGE` / `ACTION_SHOW_PERMISSIONS_RATIONALE` (obligatoire, sinon la demande est refusée), d'où `MainActivity` nommée `com.companyname.muscutrack.MainActivity`. `CalorieCalculator.Keytel` (+ 4 tests, 20 au total). `WorkoutSession.FinishAsync` : mode Automatique ou Fréquence cardiaque, autorisation accordée, âge et sexe connus et au moins 5 mesures de pouls pendant la séance → Keytel (`CalorieMethod.HeartRate`), sinon MET ; `Workout.AverageHeartRate` ajouté ; résumé « Calculé avec ta montre · pouls moyen 124 bpm ». Profil : section « MONTRE CONNECTÉE » (état, « Autoriser la lecture du pouls »). **Vérifié** : lecture de l'état, ouverture de l'écran d'autorisation Health Connect, retour sans plantage. **Non vérifié** (autorisation volontairement non accordée par Claude) : lecture du pouls, calcul de Keytel en fin de séance. Non fait : enregistrer les séances dans Health Connect (permission `WRITE_EXERCISE`).
 
-Prochaine étape, leçon 29 : icônes et états vides.
+- Leçon 29 terminée : nettoyage du modèle MAUI : `Colors.xaml` réduit à la palette (plus de `Primary`, `Gray*`, pinceaux…), tous les `AppThemeBinding` des styles implicites du modèle remplacés par la palette (valeur du thème sombre), `OpenSansRegular` → `InterRegular`, styles `Headline`/`SubHeadline` et `dotnet_bot.png` supprimés. Icône et splash sur `#1A1919`. Trait au-dessus de la barre d'onglets : `Platforms/Android/TabBarShellRenderer` (dérive `ShellRenderer`, `CreateBottomNavViewAppearanceTracker` → tracker dont `SetAppearance` pose un `LayerDrawable` : ligne `ButtonSecondary` + fond `Background` décalé de 1 dp), enregistré par `ConfigureMauiHandlers` / `AddHandler<Shell, ...>`. États vides : `BindableLayout.EmptyView` pour « DERNIERS RECORDS » (les `CollectionView` avaient déjà leur `EmptyView`). Accueil : séance du jour terminée (durée enregistrée) → bouton « Revoir la séance » qui ouvre son résumé.
 
-À faire plus tard : accueil après une séance terminée (le bouton propose encore « Reprendre la séance ») ; boîtes de dialogue Android (`DisplayAlertAsync`) blanches, à passer en thème sombre ; trait de séparation au-dessus de la barre d'onglets (`#26292E` dans le mockup), nettoyer les restes du template (`dotnet_bot.png`, styles `Headline`/`SubHeadline`, couleurs `Primary`, `Gray*`, etc.).
+Prochaine étape, leçon 30 : sauvegarde / export de la base.
+
+À faire plus tard : boîtes de dialogue Android (`DisplayAlertAsync`, `DisplayPromptAsync`, `Picker`, écran Health Connect) blanches, à passer en thème sombre ; la ligne du jour dans l'onglet Programme ne montre pas la coche quand la séance du jour est faite ; enregistrer les séances dans Health Connect.
 
 ## Design
 
@@ -95,7 +97,6 @@ Palette (`Colors.xaml`, valeurs actuelles du projet) :
 | `TextSecondary` | `#9BA0A8` | texte secondaire |
 | `Accent` | `#C6F432` | vert fluo : actions principales, élément en cours. Texte posé dessus : `Background` |
 
-Le splash et l'icône utilisent encore `#101010` dans le `.csproj` (et dans `appicon.svg`) : à aligner sur `Background` si on garde `#1a1919`.
 
 Polices (alias **sensibles à la casse**) :
 - `InterRegular` : texte courant

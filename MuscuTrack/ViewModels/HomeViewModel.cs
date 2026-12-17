@@ -47,8 +47,13 @@ namespace MuscuTrack.ViewModels
         public ObservableCollection<PersonalRecord> LatestRecords { get; } = new();
 
         // Called by HomePage.OnAppearing: reloads everything from the database.
+        // Today's workout already finished (duration saved): the button shows its summary
+        private int? _finishedWorkoutId;
+
         [RelayCommand]
-        private Task StartWorkoutAsync() => Shell.Current.GoToAsync("workout");
+        private Task StartWorkoutAsync() => _finishedWorkoutId is int id
+            ? Shell.Current.GoToAsync($"summary?id={id}&from=history")
+            : Shell.Current.GoToAsync("workout");
 
         public async Task LoadAsync()
         {
@@ -86,15 +91,19 @@ namespace MuscuTrack.ViewModels
                 TodayTitle = todayProgram.Name!;
                 TodayDetails = $"{exerciseCount} exercice{(exerciseCount > 1 ? "s" : "")} · environ {minutes} min";
                 HasSessionToday = true;
-                // A workout already saved today: the button resumes it
-                StartButtonText = Days.Any(d => d.IsToday && d.Status == DayStatus.Done)
-                    ? "Reprendre la séance" : "Démarrer la séance";
+                // A workout already saved today: resume it, or look at it once finished
+                var todayWorkout = workouts.FirstOrDefault(w => w.Date.Date == Today && w.ProgramDayId == todayProgram.Id);
+                _finishedWorkoutId = todayWorkout is { DurationSeconds: > 0 } ? todayWorkout.Id : null;
+                StartButtonText = todayWorkout is null ? "Démarrer la séance"
+                    : _finishedWorkoutId is null ? "Reprendre la séance"
+                    : "Revoir la séance";
             }
             else
             {
                 TodayTitle = "Repos";
                 TodayDetails = "Pas de séance prévue aujourd'hui";
                 HasSessionToday = false;
+                _finishedWorkoutId = null;
             }
 
             // Stats

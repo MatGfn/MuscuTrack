@@ -25,6 +25,13 @@ namespace MuscuTrack
                     fonts.AddFont("Inter_18pt-Regular.ttf", "InterRegular");
                     fonts.AddFont("Inter_18pt-SemiBold.ttf", "InterSemiBold");
                     fonts.AddFont("SpaceGrotesk-Bold.ttf", "SpaceGroteskBold");
+                })
+                .ConfigureMauiHandlers(handlers =>
+                {
+#if ANDROID
+                    // Our Shell renderer: thin line above the tab bar
+                    handlers.AddHandler<Shell, Platforms.Android.TabBarShellRenderer>();
+#endif
                 });
 
             // Dependency injection: the Shell asks the container for HomePage,
